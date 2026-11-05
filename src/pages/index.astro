@@ -1356,7 +1356,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         flex-wrap: wrap;
         gap: 12px;
         margin-top: 32px;
-        padding: 18px 0 calc(4px + env(safe-area-inset-bottom, 0px));
+        padding: 20px 0 calc(clamp(32px, 5vw, 56px) + env(safe-area-inset-bottom, 0px));
         border-top: 1px solid var(--line);
         color: var(--faint);
         font-size: 13.5px;
