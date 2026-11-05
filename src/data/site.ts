@@ -48,7 +48,7 @@ export const projects: Project[] = [
     kind: "Product",
     summary:
       "A price-comparison index for laptops, phones, tablets and wearables. It normalises the same configuration across regions and converts it to your currency, so buyers can see where a device is genuinely cheapest.",
-    stack: ["TypeScript", "Next.js"],
+    stack: ["TypeScript", "React", "TanStack Start"],
     facts: [
       { label: "Coverage", value: "Up to 39 countries" },
       { label: "Status", value: "Live, in active development" },
