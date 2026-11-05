@@ -5,6 +5,7 @@ import mountains from "../assets/footer-mountains.jpg";
 import rideLandscape from "../assets/photos/ride-sunset-landscape.jpg";
 import ridePortrait from "../assets/photos/ride-sunset-portrait.jpg";
 import heroPortrait from "../assets/photos/hero-portrait.jpg";
+import heroMobile from "../assets/photos/hero-mobile.jpg";
 import presenting from "../assets/photos/presenting.jpg";
 import poolPoster from "../assets/photos/pool-poster.jpg";
 import { site, links, projects, experience, capabilities, archive, personal, aiNote, pool } from "../data/site";
@@ -16,6 +17,8 @@ const rainbowSwatches = ["#ECE6DA", "#CDB894", "#8F7B58", "#4D5E53", "#1E2A2E"];
 // Art-directed ride photo: 4:5 on phones, 5:4 elsewhere.
 const rideWide = await getImage({ src: rideLandscape, widths: [960, 1440, 1920], format: "webp" });
 const rideTall = await getImage({ src: ridePortrait, widths: [640, 960, 1280], format: "webp" });
+const heroTall = await getImage({ src: heroPortrait, widths: [480, 720, 960], format: "webp" });
+const heroWide = await getImage({ src: heroMobile, widths: [480, 800, 1200], format: "webp" });
 const poster = await getImage({ src: poolPoster, width: 720, format: "webp" });
 
 const chapters = [
@@ -103,7 +106,11 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
           </div>
           </div>
           <figure class="hero-photo">
-            <Image src={heroPortrait} alt={`${site.name} smiling in a garden, wearing sunglasses and a striped shirt`} widths={[480, 720, 960]} sizes="(max-width: 900px) 0px, 400px" loading="eager" />
+            <picture>
+              <source media="(max-width: 900px)" srcset={heroWide.srcSet.attribute} sizes="100vw" type="image/webp" />
+              <source srcset={heroTall.srcSet.attribute} sizes="400px" type="image/webp" />
+              <img src={heroTall.src} alt={`${site.name} smiling in a garden, wearing sunglasses and a striped shirt`} width="1600" height="2000" fetchpriority="high" decoding="async" />
+            </picture>
           </figure>
         </div>
         <a class="cue mono" href={`#${chapters[1].id}`}>Selected work <Fragment set:html={down} /></a>
@@ -703,9 +710,26 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       @media (max-width: 900px) {
         .hero-grid {
           grid-template-columns: 1fr;
+          gap: 20px;
         }
         .hero-photo {
-          display: none;
+          order: -1;
+          justify-self: stretch;
+        }
+        .hero-photo :global(img) {
+          aspect-ratio: 4 / 3;
+          max-height: 34svh;
+          object-position: 50% 20%;
+          border-radius: 36px;
+        }
+        h1 {
+          margin-top: 20px;
+        }
+        .sub {
+          margin-top: 16px;
+        }
+        .actions {
+          margin-top: 20px;
         }
       }
 
