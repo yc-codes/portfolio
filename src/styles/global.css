@@ -72,8 +72,8 @@
 html {
   background: var(--bg);
   scroll-behavior: smooth;
-  /* Reels-like resting points, without trapping long chapters */
-  scroll-snap-type: y proximity;
+  /* Reels-style paging: every flick lands on the next chapter */
+  scroll-snap-type: y mandatory;
   -webkit-text-size-adjust: 100%;
 }
 body {
@@ -207,7 +207,6 @@ p {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-    scroll-snap-type: none;
   }
   *,
   *::before,

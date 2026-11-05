@@ -8,7 +8,7 @@ export const site = {
   location: "Vadodara, India",
   timezone: "Asia/Kolkata",
   handle: "yc_codes",
-  headline: "Software engineer building fast, <em>dependable</em> products for the web and mobile.",
+  headline: "I build software for people with <em>better things</em> to do.",
   subhead:
     "I work across the stack with TypeScript, React and Flutter, and care about the details that make software feel considered: performance, clarity and craft.",
   description:
@@ -96,7 +96,11 @@ export const capabilities = [
   { title: "Web", items: ["TypeScript", "React", "Next.js", "Astro", "Node.js"] },
   { title: "Mobile", items: ["Flutter", "Dart", "Android", "PWAs"] },
   { title: "Backend & tooling", items: ["PHP / Laravel", "REST APIs", "GitHub Actions", "Rust (exploring)"] },
+  { title: "AI agents", items: ["Claude Code", "Codex", "Agent workflows", "Context & architecture"] },
 ];
+
+export const aiNote =
+  "Claude, Codex and other agents help me build almost anything. I supply the architecture, context and healthy suspicion.";
 
 export const archive = [
   { year: "2023", title: "vscode-react-lazy-imports", note: "VS Code helper for React lazy imports", stack: "TypeScript", href: "https://github.com/yc-codes/vscode-react-lazy-imports" },

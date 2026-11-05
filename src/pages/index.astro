@@ -6,7 +6,7 @@ import rideLandscape from "../assets/photos/ride-sunset-landscape.jpg";
 import ridePortrait from "../assets/photos/ride-sunset-portrait.jpg";
 import portrait from "../assets/photos/yash-lakeside-portrait.jpg";
 import avatar from "../assets/photos/yash-lakeside-avatar.jpg";
-import { site, links, projects, experience, capabilities, archive, personal } from "../data/site";
+import { site, links, projects, experience, capabilities, archive, personal, aiNote } from "../data/site";
 
 const year = new Date().getFullYear();
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -20,6 +20,7 @@ const chapters = [
   { id: "top", name: "Introduction" },
   ...projects.map((p) => ({ id: p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name: p.title })),
   { id: "about", name: "Profile" },
+  { id: "toolkit", name: "Toolkit" },
   { id: "archive", name: "Archive" },
   { id: "outside", name: "Outside work" },
   { id: "contact", name: "Contact" },
@@ -84,7 +85,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
 
     <main>
       <!-- 01 Intro -->
-      <section id="top" class="scene scene--full intro" data-scene>
+      <section id="top" class="scene intro" data-scene>
         <div class="inner">
           <div class="id">
             <Image src={avatar} alt={`Portrait of ${site.name}`} width={96} height={96} loading="eager" fetchpriority="high" />
@@ -107,7 +108,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       <div id="work">
         {
           projects.map((p, i) => (
-            <section id={chapters[i + 1].id} class="scene scene--full project" data-scene aria-labelledby={`${chapters[i + 1].id}-title`}>
+            <section id={chapters[i + 1].id} class="scene project" data-scene aria-labelledby={`${chapters[i + 1].id}-title`}>
               <div class="inner p-grid">
                 <div class="p-info" data-reveal>
                   <p class="label">
@@ -178,7 +179,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       </div>
 
       <!-- 05 Profile -->
-      <section id="about" class="scene scene--support about" data-scene aria-labelledby="about-title">
+      <section id="about" class="scene about" data-scene aria-labelledby="about-title">
         <div class="inner about-grid">
           <div class="about-main" data-reveal>
             <h2 id="about-title" class="label">Profile</h2>
@@ -202,21 +203,6 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
               }
             </ul>
 
-            <h3 class="label sub-label">Capabilities</h3>
-            <div class="caps">
-              {
-                capabilities.map((c) => (
-                  <div>
-                    <h4>{c.title}</h4>
-                    <ul>
-                      {c.items.map((i) => (
-                        <li>{i}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ))
-              }
-            </div>
           </div>
           <figure class="about-photo" data-reveal>
             <Image src={portrait} alt={`${site.name} at a lakeside, mountains behind`} widths={[400, 560, 800]} sizes="280px" loading="lazy" />
@@ -224,8 +210,31 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         </div>
       </section>
 
-      <!-- 06 Archive -->
-      <section id="archive" class="scene scene--support" data-scene aria-labelledby="archive-title">
+
+      <!-- Toolkit -->
+      <section id="toolkit" class="scene toolkit" data-scene aria-labelledby="toolkit-title">
+        <div class="inner" data-reveal>
+          <h2 id="toolkit-title" class="label">Toolkit</h2>
+          <div class="caps">
+            {
+              capabilities.map((c) => (
+                <div>
+                  <h4>{c.title}</h4>
+                  <ul>
+                    {c.items.map((i) => (
+                      <li>{i}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))
+            }
+          </div>
+          <p class="ai-note">{aiNote}</p>
+        </div>
+      </section>
+
+      <!-- Archive -->
+      <section id="archive" class="scene" data-scene aria-labelledby="archive-title">
         <div class="inner" data-reveal>
           <h2 id="archive-title" class="label">Archive</h2>
           <ul class="rows">
@@ -247,7 +256,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       </section>
 
       <!-- 07 Outside work -->
-      <section id="outside" class="scene scene--support outside" data-scene aria-labelledby="outside-title">
+      <section id="outside" class="scene outside" data-scene aria-labelledby="outside-title">
         <div class="inner outside-grid">
           <figure class="ride" data-reveal>
             <picture>
@@ -521,25 +530,16 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       .scene {
         position: relative;
         scroll-snap-align: start;
-        padding: 88px 0 56px;
-      }
-      .scene--full {
+        scroll-snap-stop: always; /* never skip a chapter on a hard flick */
         min-height: 100vh;
         display: flex;
         flex-direction: column;
         justify-content: center;
+        padding: 72px 0 48px;
       }
       @supports (height: 100svh) {
-        .scene--full {
+        .scene {
           min-height: 100svh;
-        }
-      }
-      @media (min-width: 901px) and (min-height: 760px) {
-        .scene--support {
-          min-height: 100svh;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
         }
       }
       .inner {
@@ -550,7 +550,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       }
       @media (max-width: 900px) {
         .scene {
-          padding: 72px 0 40px;
+          padding: 56px 0 32px;
         }
       }
 
@@ -590,9 +590,9 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       }
       h1 {
         margin-top: clamp(32px, 5vw, 56px);
-        max-width: 18ch;
+        max-width: 15ch;
         font-family: var(--serif);
-        font-size: clamp(42px, 7vw, 88px);
+        font-size: clamp(46px, 8vw, 100px);
         line-height: 1.02;
         font-weight: 400;
         letter-spacing: -0.025em;
@@ -967,7 +967,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
 
       .caps {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(4, 1fr);
         margin-top: 14px;
         border-top: 1px solid var(--line);
       }
@@ -1008,6 +1008,29 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
           flex-wrap: wrap;
           gap: 4px 14px;
           line-height: 1.6;
+        }
+      }
+
+      .toolkit .caps {
+        margin-top: 18px;
+      }
+      .ai-note {
+        margin-top: clamp(32px, 5vw, 56px);
+        max-width: 30ch;
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: clamp(24px, 3vw, 34px);
+        letter-spacing: -0.015em;
+        line-height: 1.4;
+        color: var(--muted);
+      }
+      @media (max-width: 1000px) and (min-width: 721px) {
+        .caps {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .caps > div:nth-child(3) {
+          padding-left: 0;
+          border-left: 0;
         }
       }
 
@@ -1096,7 +1119,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         }
       }
       .f-cta {
-        padding: clamp(40px, 7vw, 96px) 0 clamp(48px, 7vw, 88px);
+        padding: 0 0 clamp(32px, 5vw, 56px);
         max-width: 620px;
       }
       .f-cta h2 {
@@ -1140,7 +1163,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         align-items: baseline;
         gap: 10px;
         font-family: var(--serif);
-        font-size: 56px;
+        font-size: 48px;
         line-height: 1;
         letter-spacing: -0.03em;
         font-variant-numeric: tabular-nums;
@@ -1199,8 +1222,8 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         align-items: center;
         flex-wrap: wrap;
         gap: 12px;
-        margin-top: 48px;
-        padding: 20px 0 calc(28px + env(safe-area-inset-bottom, 0px));
+        margin-top: 32px;
+        padding: 18px 0 calc(4px + env(safe-area-inset-bottom, 0px));
         border-top: 1px solid var(--line);
         color: var(--faint);
         font-size: 13.5px;
