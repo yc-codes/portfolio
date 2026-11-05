@@ -1,0 +1,1263 @@
+---
+import { Image, getImage } from "astro:assets";
+import "../styles/global.css";
+import mountains from "../assets/footer-mountains.jpg";
+import rideLandscape from "../assets/photos/ride-sunset-landscape.jpg";
+import ridePortrait from "../assets/photos/ride-sunset-portrait.jpg";
+import portrait from "../assets/photos/yash-lakeside-portrait.jpg";
+import avatar from "../assets/photos/yash-lakeside-avatar.jpg";
+import { site, links, projects, experience, capabilities, archive, personal } from "../data/site";
+
+const year = new Date().getFullYear();
+const pad = (n: number) => String(n).padStart(2, "0");
+const rainbowSwatches = ["#ECE6DA", "#CDB894", "#8F7B58", "#4D5E53", "#1E2A2E"];
+
+// Art-directed ride photo: 4:5 on phones, 5:4 elsewhere.
+const rideWide = await getImage({ src: rideLandscape, widths: [960, 1440, 1920], format: "webp" });
+const rideTall = await getImage({ src: ridePortrait, widths: [640, 960, 1280], format: "webp" });
+
+const chapters = [
+  { id: "top", name: "Introduction" },
+  ...projects.map((p) => ({ id: p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name: p.title })),
+  { id: "about", name: "Profile" },
+  { id: "archive", name: "Archive" },
+  { id: "outside", name: "Outside work" },
+  { id: "contact", name: "Contact" },
+];
+const total = pad(chapters.length);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  jobTitle: site.role,
+  worksFor: { "@type": "Organization", name: "Kodemakers" },
+  address: { "@type": "PostalAddress", addressLocality: "Vadodara", addressCountry: "IN" },
+  sameAs: links.map((l) => l.href),
+};
+const arrow = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 11L11 5M11 5H6M11 5V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10M8 13l-4.5-4.5M8 13l4.5-4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fbfbfa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c0c0d" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{site.name} — {site.role}</title>
+    <meta name="description" content={site.description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={`${site.name} — ${site.role}`} />
+    <meta property="og:description" content={site.description} />
+    <meta property="og:image" content="/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content={`@${site.handle}`} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>
+      try {
+        const t = localStorage.getItem("theme");
+        if (t) document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
+  </head>
+
+  <body>
+    <a class="skip" href="#work">Skip to work</a>
+
+    <!-- Story-style progress: real anchors, no header bar -->
+    <nav class="story" aria-label="Chapters">
+      <ol>
+        {
+          chapters.map((c, i) => (
+            <li>
+              <a href={`#${c.id}`} data-chapter-link={i} aria-label={`${pad(i + 1)} ${c.name}`}>
+                <span class="bar" />
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <span class="story-count mono" aria-hidden="true"><span data-chapter-index>01</span> / {total}</span>
+    </nav>
+
+    <main>
+      <!-- 01 Intro -->
+      <section id="top" class="scene scene--full intro" data-scene>
+        <div class="inner">
+          <div class="id">
+            <Image src={avatar} alt={`Portrait of ${site.name}`} width={96} height={96} loading="eager" fetchpriority="high" />
+            <div>
+              <p class="id-name">{site.name}</p>
+              <p class="id-role">{site.role} · {site.location}</p>
+            </div>
+          </div>
+          <h1 data-reveal set:html={site.headline} />
+          <p class="sub" data-reveal>{site.subhead}</p>
+          <div class="actions" data-reveal>
+            <a class="btn primary" href={site.primaryContact.href} rel="noopener">{site.primaryContact.label}<Fragment set:html={arrow} /></a>
+            <a class="btn" href="https://github.com/yc-codes" rel="noopener">GitHub<Fragment set:html={arrow} /></a>
+          </div>
+        </div>
+        <a class="cue mono" href={`#${chapters[1].id}`}>Selected work <Fragment set:html={down} /></a>
+      </section>
+
+      <!-- 02–04 Projects, one per screen -->
+      <div id="work">
+        {
+          projects.map((p, i) => (
+            <section id={chapters[i + 1].id} class="scene scene--full project" data-scene aria-labelledby={`${chapters[i + 1].id}-title`}>
+              <div class="inner p-grid">
+                <div class="p-info" data-reveal>
+                  <p class="label">
+                    Selected work · {pad(i + 1)}/{pad(projects.length)}
+                  </p>
+                  <p class="mono meta">
+                    {p.kind} · {p.year}
+                  </p>
+                  <h2 id={`${chapters[i + 1].id}-title`}>
+                    <a href={p.href} rel="noopener">{p.title}</a>
+                  </h2>
+                  <p class="p-summary">{p.summary}</p>
+                  <dl class="p-facts">
+                    {p.facts.map((f) => (
+                      <div>
+                        <dt>{f.label}</dt>
+                        <dd>{f.value}</dd>
+                      </div>
+                    ))}
+                    <div>
+                      <dt>Stack</dt>
+                      <dd>{p.stack.join(", ")}</dd>
+                    </div>
+                  </dl>
+                  <div class="p-links">
+                    <a class="tlink" href={p.href} rel="noopener">
+                      {p.source ? "Visit site" : "View project"}
+                    </a>
+                    {p.source && (
+                      <a class="tlink" href={p.source} rel="noopener">
+                        Source
+                      </a>
+                    )}
+                  </div>
+                </div>
+
+                <a class="p-media" href={p.href} rel="noopener" tabindex="-1" aria-hidden="true" data-reveal>
+                  {p.image ? (
+                    <div class="frame">
+                      <div class="frame-bar">
+                        <span class="dots"><i /><i /><i /></span>
+                        <span class="url mono">{p.url}</span>
+                      </div>
+                      <Image src={p.image} alt={p.imageAlt ?? ""} widths={[720, 1080, 1440]} sizes="(max-width: 900px) 100vw, 640px" loading="lazy" />
+                    </div>
+                  ) : (
+                    <figure class="palette">
+                      <div class="swatches">
+                        {rainbowSwatches.map((c) => (
+                          <span style={`background:${c}`} />
+                        ))}
+                      </div>
+                      <figcaption class="legend mono">
+                        {rainbowSwatches.map((c) => (
+                          <span>
+                            <i style={`background:${c}`} />
+                            {c}
+                          </span>
+                        ))}
+                      </figcaption>
+                    </figure>
+                  )}
+                </a>
+              </div>
+            </section>
+          ))
+        }
+      </div>
+
+      <!-- 05 Profile -->
+      <section id="about" class="scene scene--support about" data-scene aria-labelledby="about-title">
+        <div class="inner about-grid">
+          <div class="about-main" data-reveal>
+            <h2 id="about-title" class="label">Profile</h2>
+            <dl class="facts">
+              <div><dt class="label">Currently</dt><dd>Software Engineer at Kodemakers</dd></div>
+              <div><dt class="label">Focus</dt><dd>Web &amp; mobile products</dd></div>
+              <div><dt class="label">Open source</dt><dd>json2ts · 61 stars</dd></div>
+              <div><dt class="label">Building since</dt><dd>2017</dd></div>
+            </dl>
+
+            <h3 class="label sub-label">Experience</h3>
+            <ul class="rows">
+              {
+                experience.map((e) => (
+                  <li class="row exp">
+                    <span class="r-main">{e.orgHref ? <a class="tlink" href={e.orgHref}>{e.org}</a> : e.org}</span>
+                    <span class="r-sub">{e.role}</span>
+                    <span class="r-meta mono">{e.period}</span>
+                  </li>
+                ))
+              }
+            </ul>
+
+            <h3 class="label sub-label">Capabilities</h3>
+            <div class="caps">
+              {
+                capabilities.map((c) => (
+                  <div>
+                    <h4>{c.title}</h4>
+                    <ul>
+                      {c.items.map((i) => (
+                        <li>{i}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+          <figure class="about-photo" data-reveal>
+            <Image src={portrait} alt={`${site.name} at a lakeside, mountains behind`} widths={[400, 560, 800]} sizes="280px" loading="lazy" />
+          </figure>
+        </div>
+      </section>
+
+      <!-- 06 Archive -->
+      <section id="archive" class="scene scene--support" data-scene aria-labelledby="archive-title">
+        <div class="inner" data-reveal>
+          <h2 id="archive-title" class="label">Archive</h2>
+          <ul class="rows">
+            {
+              archive.map((a) => (
+                <li>
+                  <a class="row arch" href={a.href} rel="noopener">
+                    <span class="r-meta mono">{a.year}</span>
+                    <span class="r-main">{a.title}</span>
+                    <span class="r-sub">{a.note}</span>
+                    <span class="r-meta mono stack">{a.stack}</span>
+                    <span class="r-arrow" set:html={arrow} />
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <!-- 07 Outside work -->
+      <section id="outside" class="scene scene--support outside" data-scene aria-labelledby="outside-title">
+        <div class="inner outside-grid">
+          <figure class="ride" data-reveal>
+            <picture>
+              <source media="(max-width: 720px)" srcset={rideTall.srcSet.attribute} sizes="100vw" type="image/webp" />
+              <source srcset={rideWide.srcSet.attribute} sizes="(max-width: 1120px) 60vw, 660px" type="image/webp" />
+              <img src={rideWide.src} alt="Yash with his Honda CB350C at sunset, mountains and a lake behind" width="2400" height="1920" loading="lazy" decoding="async" />
+            </picture>
+          </figure>
+          <div class="outside-text" data-reveal>
+            <h2 id="outside-title" class="label">{personal.label}</h2>
+            <p class="personal">{personal.text}</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 08 Contact / footer -->
+    <footer id="contact" class="footer scene" data-scene>
+      <div class="f-photo" aria-hidden="true">
+        <Image src={mountains} alt="" widths={[960, 1500]} sizes="100vw" loading="lazy" />
+      </div>
+
+      <div class="inner">
+        <div class="f-cta" data-reveal>
+          <p class="label">Contact</p>
+          <h2>Have a project or role <em>in mind?</em></h2>
+          <p class="f-sub">I'm happy to talk about product engineering, web and mobile work, or anything you're building. LinkedIn is the fastest way to reach me.</p>
+          <div class="actions">
+            <a class="btn primary" href={site.primaryContact.href} rel="noopener">{site.primaryContact.label}<Fragment set:html={arrow} /></a>
+            <a class="btn" href="https://x.com/yc_codes" rel="noopener">Message on X<Fragment set:html={arrow} /></a>
+          </div>
+        </div>
+
+        <div class="f-grid">
+          <div class="f-card">
+            <p class="label">Local time</p>
+            <p class="f-time"><span data-clock>--:--</span><span class="f-zone mono">IST</span></p>
+            <p class="f-place">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14s4.5-4.2 4.5-7.5a4.5 4.5 0 0 0-9 0C3.5 9.8 8 14 8 14Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path><circle cx="8" cy="6.5" r="1.6" fill="none" stroke="currentColor" stroke-width="1.3"></circle></svg>
+              Vadodara, Gujarat, India
+            </p>
+            <p class="mono f-note">UTC+5:30 · <span data-daypart>—</span></p>
+          </div>
+
+          <div class="f-card">
+            <p class="label">Elsewhere</p>
+            <ul class="f-links" aria-label="Profiles">
+              {
+                links.map((l) => (
+                  <li>
+                    <a href={l.href} rel="me noopener">
+                      <span>{l.label}</span>
+                      <span class="mono">{l.handle}</span>
+                      <span class="r-arrow" set:html={arrow} />
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+
+        <div class="f-bottom">
+          <span>© {year} {site.name}</span>
+          <span class="credit">Designed &amp; built by an AI agent, with a little work from me.</span>
+          <div class="f-end">
+            <div class="theme" role="group" aria-label="Colour theme">
+              <button type="button" data-theme-set="system" aria-pressed="true" aria-label="System theme" title="System">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="8.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"></rect><path d="M6 14h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"></path></svg>
+              </button>
+              <button type="button" data-theme-set="light" aria-pressed="false" aria-label="Light theme" title="Light">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.8" fill="none" stroke="currentColor" stroke-width="1.3"></circle><path d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M3.6 12.4l1-1M11.4 4.6l1-1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"></path></svg>
+              </button>
+              <button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark theme" title="Dark">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.3 9.7A5.5 5.5 0 0 1 6.3 2.7a5.5 5.5 0 1 0 7 7Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path></svg>
+              </button>
+            </div>
+            <a href="#top" class="tlink">Back to top ↑</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const reduceQuery = matchMedia("(prefers-reduced-motion: reduce)");
+
+      // Clock
+      const tz = "Asia/Kolkata";
+      const fmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz });
+      const hourFmt = new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: tz });
+      const daypart = (h: number) => (h < 5 ? "Night" : h < 12 ? "Morning" : h < 17 ? "Afternoon" : h < 21 ? "Evening" : "Night");
+      const tick = () => {
+        const now = new Date();
+        document.querySelectorAll("[data-clock]").forEach((el) => (el.textContent = fmt.format(now)));
+        const dp = document.querySelector("[data-daypart]");
+        if (dp) dp.textContent = `${daypart(Number(hourFmt.format(now)))} in Vadodara`;
+      };
+      tick();
+      setInterval(tick, 15_000);
+
+      // Theme (System / Light / Dark)
+      const root = document.documentElement;
+      const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-theme-set]")];
+      const sync = () => {
+        const current = root.dataset.theme ?? "system";
+        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeSet === current)));
+      };
+      buttons.forEach((b) =>
+        b.addEventListener("click", () => {
+          const v = b.dataset.themeSet!;
+          try {
+            if (v === "system") {
+              delete root.dataset.theme;
+              localStorage.removeItem("theme");
+            } else {
+              root.dataset.theme = v;
+              localStorage.setItem("theme", v);
+            }
+          } catch {}
+          sync();
+        }),
+      );
+      sync();
+
+      // Chapter progress: pick the scene filling most of the central viewport band.
+      const scenes = [...document.querySelectorAll<HTMLElement>("[data-scene]")];
+      const linksEls = [...document.querySelectorAll<HTMLAnchorElement>("[data-chapter-link]")];
+      const indexEl = document.querySelector("[data-chapter-index]")!;
+      const visible = new Map<Element, number>();
+      let current = -1;
+      const setCurrent = (i: number) => {
+        if (i === current || i < 0) return;
+        current = i;
+        indexEl.textContent = String(i + 1).padStart(2, "0");
+        linksEls.forEach((a, n) => {
+          a.classList.toggle("done", n < i);
+          a.classList.toggle("active", n === i);
+          if (n === i) a.setAttribute("aria-current", "location");
+          else a.removeAttribute("aria-current");
+        });
+      };
+      const progress = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => (e.isIntersecting ? visible.set(e.target, e.intersectionRect.height) : visible.delete(e.target)));
+          let best = -1, bestH = -1;
+          visible.forEach((h, el) => {
+            if (h > bestH) {
+              bestH = h;
+              best = scenes.indexOf(el as HTMLElement);
+            }
+          });
+          setCurrent(best);
+        },
+        { rootMargin: "-35% 0px -35% 0px", threshold: [0, 0.25, 0.5, 0.75, 1] },
+      );
+      scenes.forEach((s) => progress.observe(s));
+      // The footer can be shorter than the band at the very bottom.
+      addEventListener(
+        "scroll",
+        () => {
+          if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) setCurrent(scenes.length - 1);
+        },
+        { passive: true },
+      );
+
+      // One-time, gentle entrance. Content is visible without JS; scenes already on screen skip it.
+      if (!reduceQuery.matches && "IntersectionObserver" in window) {
+        const reveal = new IntersectionObserver(
+          (entries) =>
+            entries.forEach((e) => {
+              if (!e.isIntersecting) return;
+              e.target.querySelectorAll("[data-reveal]").forEach((el, n) => {
+                (el as HTMLElement).style.setProperty("--d", `${n * 70}ms`);
+                el.classList.add("revealed");
+              });
+              reveal.unobserve(e.target);
+            }),
+          { rootMargin: "0px 0px -15% 0px" },
+        );
+        requestAnimationFrame(() => {
+          scenes.forEach((s) => {
+            const r = s.getBoundingClientRect();
+            if (r.top < innerHeight && r.bottom > 0) return; // already visible: no flash
+            reveal.observe(s);
+          });
+        });
+      }
+    </script>
+
+    <style>
+      .skip {
+        position: absolute;
+        left: -9999px;
+      }
+      .skip:focus {
+        left: 16px;
+        top: 12px;
+        z-index: 100;
+        padding: 8px 12px;
+        background: var(--ink);
+        color: var(--bg);
+        border-radius: 8px;
+      }
+
+      /* ---------- Story progress ---------- */
+      .story {
+        position: fixed;
+        top: calc(10px + env(safe-area-inset-top, 0px));
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: min(calc(100% - 32px), 460px);
+      }
+      .story ol {
+        flex: 1;
+        display: flex;
+        gap: 4px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .story li {
+        flex: 1;
+      }
+      .story a {
+        display: block;
+        padding: 8px 0; /* generous hit area around a 2px bar */
+      }
+      .bar {
+        display: block;
+        height: 2.5px;
+        border-radius: 99px;
+        background: color-mix(in oklab, var(--ink) 14%, transparent);
+        overflow: hidden;
+        position: relative;
+      }
+      .bar::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--ink);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.45s var(--ease);
+      }
+      .story a.done .bar::after,
+      .story a.active .bar::after {
+        transform: scaleX(1);
+      }
+      .story a.active .bar::after {
+        opacity: 0.9;
+      }
+      .story a:hover .bar {
+        background: color-mix(in oklab, var(--ink) 28%, transparent);
+      }
+      .story-count {
+        font-size: 11px;
+        color: var(--faint);
+        font-variant-numeric: tabular-nums;
+        padding: 2px 8px;
+        border-radius: 99px;
+        background: color-mix(in oklab, var(--bg) 80%, transparent);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+      }
+
+      /* ---------- Scenes ---------- */
+      .scene {
+        position: relative;
+        scroll-snap-align: start;
+        padding: 88px 0 56px;
+      }
+      .scene--full {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      @supports (height: 100svh) {
+        .scene--full {
+          min-height: 100svh;
+        }
+      }
+      @media (min-width: 901px) and (min-height: 760px) {
+        .scene--support {
+          min-height: 100svh;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+        }
+      }
+      .inner {
+        width: 100%;
+        max-width: var(--container);
+        margin: 0 auto;
+        padding: 0 var(--gutter);
+      }
+      @media (max-width: 900px) {
+        .scene {
+          padding: 72px 0 40px;
+        }
+      }
+
+      /* Reveal (only when JS opts a scene in) */
+      :global(.revealed) {
+        animation: reveal 0.55s var(--ease) both;
+        animation-delay: var(--d, 0ms);
+      }
+      @keyframes reveal {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+      }
+
+      /* ---------- Intro ---------- */
+      .id {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .id :global(img) {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        object-fit: cover;
+        box-shadow: 0 0 0 1px var(--line);
+      }
+      .id-name {
+        font-weight: 600;
+        font-size: 16px;
+        letter-spacing: -0.01em;
+      }
+      .id-role {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      h1 {
+        margin-top: clamp(32px, 5vw, 56px);
+        max-width: 18ch;
+        font-family: var(--serif);
+        font-size: clamp(42px, 7vw, 88px);
+        line-height: 1.02;
+        font-weight: 400;
+        letter-spacing: -0.025em;
+      }
+      h1 :global(em) {
+        font-style: italic;
+        color: var(--muted);
+      }
+      .sub {
+        margin-top: 24px;
+        max-width: 580px;
+        font-size: clamp(17px, 1.6vw, 19px);
+        line-height: 1.6;
+        color: var(--muted);
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 28px;
+      }
+      .cue {
+        position: absolute;
+        left: 50%;
+        bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+        transform: translateX(-50%);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        color: var(--faint);
+        font-size: 12px;
+        transition: color 0.2s ease;
+      }
+      .cue:hover {
+        color: var(--ink);
+      }
+      .cue :global(svg) {
+        width: 14px;
+        height: 14px;
+        animation: nudge 2.4s ease-in-out infinite;
+      }
+      @keyframes nudge {
+        50% {
+          transform: translateY(3px);
+        }
+      }
+
+      /* ---------- Projects ---------- */
+      .p-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+        align-items: center;
+        gap: clamp(32px, 5vw, 64px);
+      }
+      .p-info {
+        display: flex;
+        flex-direction: column;
+      }
+      .meta {
+        margin-top: 20px;
+        color: var(--faint);
+      }
+      .project h2 {
+        margin-top: 8px;
+        font-family: var(--serif);
+        font-size: clamp(36px, 4.6vw, 56px);
+        line-height: 1;
+        font-weight: 400;
+        letter-spacing: -0.025em;
+      }
+      .project h2 a:hover {
+        color: var(--accent);
+      }
+      .p-summary {
+        margin-top: 16px;
+        color: var(--muted);
+        font-size: 16px;
+        max-width: 46ch;
+      }
+      .p-facts {
+        margin: 24px 0 0;
+        border-top: 1px solid var(--line);
+      }
+      .p-facts > div {
+        display: grid;
+        grid-template-columns: 96px 1fr;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 14px;
+      }
+      .p-facts dt {
+        color: var(--faint);
+      }
+      .p-facts dd {
+        margin: 0;
+      }
+      .p-links {
+        display: flex;
+        gap: 20px;
+        padding-top: 22px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .p-media {
+        display: block;
+      }
+      .frame {
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        background: var(--sunken);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 24px 48px -28px rgb(0 0 0 / 0.28);
+        transition: transform 0.5s var(--ease), box-shadow 0.5s ease;
+      }
+      .p-media:hover .frame {
+        transform: translateY(-3px);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 32px 56px -28px rgb(0 0 0 / 0.34);
+      }
+      .frame-bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 34px;
+        padding: 0 14px;
+        border-bottom: 1px solid var(--line);
+        background: var(--surface);
+      }
+      .dots {
+        display: flex;
+        gap: 5px;
+      }
+      .dots i {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--line-strong);
+      }
+      .url {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        text-align: center;
+        font-size: 11.5px;
+        color: var(--faint);
+        margin-right: 33px;
+      }
+      .frame :global(img) {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+        object-position: top left;
+      }
+      .palette {
+        margin: 0;
+      }
+      .swatches {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        aspect-ratio: 4 / 3;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        box-shadow: 0 24px 48px -28px rgb(0 0 0 / 0.28);
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 18px;
+        margin-top: 14px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .legend i {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+      }
+      @media (max-width: 900px) {
+        .p-grid {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+        .p-info {
+          display: contents;
+        }
+        /* title first, then the visual, then details */
+        .p-info > .label {
+          order: 1;
+        }
+        .p-info > .meta {
+          order: 2;
+          margin-top: -8px;
+        }
+        .p-info > h2 {
+          order: 3;
+          margin-top: -12px;
+        }
+        .p-media {
+          order: 4;
+        }
+        .p-info > .p-summary {
+          order: 5;
+          margin-top: 0;
+        }
+        .p-info > .p-facts {
+          order: 6;
+          margin-top: -4px;
+        }
+        .p-info > .p-links {
+          order: 7;
+          padding-top: 0;
+        }
+        .frame-bar {
+          display: none;
+        }
+        .p-facts > div {
+          padding: 8px 0;
+        }
+      }
+
+      /* ---------- Profile ---------- */
+      .about-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 280px;
+        gap: clamp(32px, 6vw, 80px);
+        align-items: start;
+      }
+      .about-photo {
+        margin: 34px 0 0;
+      }
+      .about-photo :global(img) {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 5;
+        object-fit: cover;
+        border-radius: 12px;
+      }
+      @media (max-width: 900px) {
+        .about-grid {
+          grid-template-columns: 1fr;
+        }
+        .about-photo {
+          display: none;
+        }
+      }
+      .facts {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        margin: 18px 0 0;
+        border-top: 1px solid var(--line);
+      }
+      .facts > div {
+        padding: 18px 16px 18px 0;
+      }
+      .facts > div + div {
+        padding-left: 16px;
+        border-left: 1px solid var(--line);
+      }
+      .facts dd {
+        margin: 8px 0 0;
+        font-size: 15px;
+        font-weight: 500;
+      }
+      @media (max-width: 760px) {
+        .facts {
+          grid-template-columns: 1fr 1fr;
+        }
+        .facts > div + div {
+          padding-left: 0;
+          border-left: 0;
+        }
+        .facts > div:nth-child(even) {
+          padding-left: 16px;
+          border-left: 1px solid var(--line);
+        }
+        .facts > div:nth-child(n + 3) {
+          border-top: 1px solid var(--line);
+        }
+      }
+      .sub-label {
+        margin-top: 40px;
+        font-weight: 400;
+      }
+
+      /* Rows */
+      .rows {
+        list-style: none;
+        margin: 14px 0 0;
+        padding: 0;
+        border-top: 1px solid var(--line);
+      }
+      .row {
+        display: grid;
+        align-items: baseline;
+        gap: 16px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 15px;
+      }
+      .exp {
+        grid-template-columns: 1fr 1.4fr auto;
+      }
+      .arch {
+        grid-template-columns: 56px 1.1fr 1.6fr 120px 16px;
+        transition: background-color 0.15s ease;
+      }
+      .arch:hover {
+        background: var(--sunken);
+      }
+      .r-main {
+        font-weight: 500;
+        overflow-wrap: anywhere;
+      }
+      .r-sub {
+        color: var(--muted);
+      }
+      .r-meta {
+        color: var(--faint);
+      }
+      .stack {
+        text-align: right;
+      }
+      .r-arrow {
+        color: var(--faint);
+        display: inline-flex;
+        align-self: center;
+      }
+      .r-arrow :global(svg) {
+        width: 14px;
+        height: 14px;
+        transition: transform 0.25s var(--ease);
+      }
+      a:hover > .r-arrow {
+        color: var(--ink);
+      }
+      a:hover > .r-arrow :global(svg) {
+        transform: translate(2px, -2px);
+      }
+      @media (max-width: 720px) {
+        .exp {
+          grid-template-columns: 1fr auto;
+          row-gap: 2px;
+        }
+        .exp .r-sub {
+          grid-column: 1 / -1;
+          grid-row: 2;
+        }
+        .arch {
+          grid-template-columns: 44px 1fr 16px;
+          row-gap: 2px;
+        }
+        .arch .r-sub {
+          grid-column: 2;
+          grid-row: 2;
+          font-size: 14px;
+        }
+        .arch .stack {
+          display: none;
+        }
+      }
+
+      .caps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        margin-top: 14px;
+        border-top: 1px solid var(--line);
+      }
+      .caps > div {
+        padding: 18px 16px 0 0;
+      }
+      .caps > div + div {
+        padding-left: 16px;
+        border-left: 1px solid var(--line);
+      }
+      .caps h4 {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: 22px;
+        font-weight: 400;
+        letter-spacing: -0.01em;
+      }
+      .caps ul {
+        list-style: none;
+        margin: 10px 0 0;
+        padding: 0;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.9;
+      }
+      @media (max-width: 720px) {
+        .caps {
+          grid-template-columns: 1fr;
+        }
+        .caps > div,
+        .caps > div + div {
+          padding: 16px 0;
+          border-left: 0;
+          border-bottom: 1px solid var(--line);
+        }
+        .caps ul {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 4px 14px;
+          line-height: 1.6;
+        }
+      }
+
+      /* ---------- Outside work ---------- */
+      .outside-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+        gap: clamp(32px, 5vw, 64px);
+        align-items: center;
+      }
+      .ride {
+        margin: 0;
+      }
+      .ride img {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 5 / 4;
+        object-fit: cover;
+        border-radius: 12px;
+      }
+      .personal {
+        margin-top: 16px;
+        max-width: 24ch;
+        font-family: var(--serif);
+        font-size: clamp(26px, 3vw, 34px);
+        line-height: 1.25;
+        letter-spacing: -0.015em;
+      }
+      @media (max-width: 720px) {
+        .outside-grid {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+        .ride img {
+          aspect-ratio: 4 / 5;
+        }
+      }
+
+      /* ---------- Footer ---------- */
+      .footer {
+        border-top: 1px solid var(--line);
+        overflow: hidden;
+        isolation: isolate;
+        padding-bottom: 0;
+      }
+      .f-photo {
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: min(640px, 80%);
+        z-index: -1;
+        pointer-events: none;
+      }
+      .f-photo :global(img) {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 70% 35%;
+        opacity: 0.42;
+        filter: saturate(0.75) contrast(0.95);
+        mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+      }
+      .f-photo::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, var(--bg) 0%, color-mix(in oklab, var(--bg) 70%, transparent) 45%, transparent 75%);
+      }
+      :global(:root[data-theme="dark"]) .f-photo :global(img) {
+        opacity: 0.3;
+      }
+      @media (prefers-color-scheme: dark) {
+        :global(:root:not([data-theme="light"])) .f-photo :global(img) {
+          opacity: 0.3;
+        }
+      }
+      @media (max-width: 720px) {
+        .f-photo {
+          height: 420px;
+        }
+        .f-photo :global(img) {
+          object-position: 78% 30%;
+        }
+        .f-photo::after {
+          background: linear-gradient(180deg, color-mix(in oklab, var(--bg) 35%, transparent), transparent 60%);
+        }
+      }
+      .f-cta {
+        padding: clamp(40px, 7vw, 96px) 0 clamp(48px, 7vw, 88px);
+        max-width: 620px;
+      }
+      .f-cta h2 {
+        margin-top: 16px;
+        font-family: var(--serif);
+        font-size: clamp(42px, 6vw, 72px);
+        line-height: 1;
+        font-weight: 400;
+        letter-spacing: -0.025em;
+      }
+      .f-cta h2 em {
+        font-style: italic;
+        color: var(--muted);
+      }
+      .f-sub {
+        margin-top: 20px;
+        max-width: 460px;
+        color: var(--muted);
+      }
+      .f-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.4fr;
+        gap: 16px;
+      }
+      @media (max-width: 900px) {
+        .f-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .f-card {
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: color-mix(in oklab, var(--surface) 86%, transparent);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+      .f-time {
+        margin-top: 14px;
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        font-family: var(--serif);
+        font-size: 56px;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        font-variant-numeric: tabular-nums;
+      }
+      .f-zone {
+        font-size: 12px;
+        color: var(--faint);
+        letter-spacing: 0.04em;
+      }
+      .f-place {
+        margin-top: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+        font-size: 15px;
+      }
+      .f-place svg {
+        width: 16px;
+        height: 16px;
+        color: var(--faint);
+      }
+      .f-note {
+        margin-top: 6px;
+        color: var(--faint);
+        font-size: 13px;
+      }
+      .f-links {
+        list-style: none;
+        margin: 10px 0 0;
+        padding: 0;
+      }
+      .f-links a {
+        display: grid;
+        grid-template-columns: 1fr auto 16px;
+        align-items: center;
+        gap: 16px;
+        padding: 9px 0;
+        border-bottom: 1px solid var(--line);
+        font-weight: 500;
+        font-size: 15px;
+      }
+      .f-links li:last-child a {
+        border-bottom: 0;
+      }
+      .f-links .mono {
+        color: var(--faint);
+        font-weight: 400;
+      }
+      .f-links a:hover .mono {
+        color: var(--ink);
+      }
+      .f-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 48px;
+        padding: 20px 0 calc(28px + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid var(--line);
+        color: var(--faint);
+        font-size: 13.5px;
+      }
+      .credit {
+        font-size: 13px;
+      }
+      .f-end {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .theme {
+        display: inline-flex;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        background: var(--sunken);
+      }
+      .theme button {
+        width: 26px;
+        height: 26px;
+        display: grid;
+        place-items: center;
+        border: 0;
+        border-radius: 99px;
+        background: transparent;
+        color: var(--faint);
+        cursor: pointer;
+        transition: color 0.15s ease, background-color 0.15s ease;
+      }
+      .theme button:hover {
+        color: var(--ink);
+      }
+      .theme button[aria-pressed="true"] {
+        background: var(--surface);
+        color: var(--ink);
+        box-shadow: 0 0 0 1px var(--line);
+      }
+      .theme svg {
+        width: 13px;
+        height: 13px;
+      }
+      .f-bottom .tlink {
+        color: var(--faint);
+      }
+
+      @media print {
+        .story,
+        .cue {
+          display: none;
+        }
+        .scene {
+          min-height: auto !important;
+        }
+      }
+    </style>
+  </body>
+</html>
