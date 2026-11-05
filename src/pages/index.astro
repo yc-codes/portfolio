@@ -4,9 +4,11 @@ import "../styles/global.css";
 import mountains from "../assets/footer-mountains.jpg";
 import rideLandscape from "../assets/photos/ride-sunset-landscape.jpg";
 import ridePortrait from "../assets/photos/ride-sunset-portrait.jpg";
-import portrait from "../assets/photos/yash-lakeside-portrait.jpg";
-import avatar from "../assets/photos/yash-lakeside-avatar.jpg";
-import { site, links, projects, experience, capabilities, archive, personal, aiNote } from "../data/site";
+import heroPortrait from "../assets/photos/hero-portrait.jpg";
+import avatar from "../assets/photos/hero-avatar.jpg";
+import presenting from "../assets/photos/presenting.jpg";
+import poolPoster from "../assets/photos/pool-poster.jpg";
+import { site, links, projects, experience, capabilities, archive, personal, aiNote, pool } from "../data/site";
 
 const year = new Date().getFullYear();
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -15,6 +17,7 @@ const rainbowSwatches = ["#ECE6DA", "#CDB894", "#8F7B58", "#4D5E53", "#1E2A2E"];
 // Art-directed ride photo: 4:5 on phones, 5:4 elsewhere.
 const rideWide = await getImage({ src: rideLandscape, widths: [960, 1440, 1920], format: "webp" });
 const rideTall = await getImage({ src: ridePortrait, widths: [640, 960, 1280], format: "webp" });
+const poster = await getImage({ src: poolPoster, width: 720, format: "webp" });
 
 const chapters = [
   { id: "top", name: "Introduction" },
@@ -23,6 +26,7 @@ const chapters = [
   { id: "toolkit", name: "Toolkit" },
   { id: "archive", name: "Archive" },
   { id: "outside", name: "Outside work" },
+  { id: "pool", name: "Pool" },
   { id: "contact", name: "Contact" },
 ];
 const total = pad(chapters.length);
@@ -86,7 +90,8 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
     <main>
       <!-- 01 Intro -->
       <section id="top" class="scene intro" data-scene>
-        <div class="inner">
+        <div class="inner hero-grid">
+          <div class="hero-text">
           <div class="id">
             <Image src={avatar} alt={`Portrait of ${site.name}`} width={96} height={96} loading="eager" fetchpriority="high" />
             <div>
@@ -100,6 +105,10 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
             <a class="btn primary" href={site.primaryContact.href} rel="noopener">{site.primaryContact.label}<Fragment set:html={arrow} /></a>
             <a class="btn" href="https://github.com/yc-codes" rel="noopener">GitHub<Fragment set:html={arrow} /></a>
           </div>
+          </div>
+          <figure class="hero-photo">
+            <Image src={heroPortrait} alt={`${site.name} smiling in a garden, wearing sunglasses and a striped shirt`} widths={[480, 720, 960]} sizes="(max-width: 900px) 0px, 400px" loading="eager" />
+          </figure>
         </div>
         <a class="cue mono" href={`#${chapters[1].id}`}>Selected work <Fragment set:html={down} /></a>
       </section>
@@ -205,7 +214,8 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
 
           </div>
           <figure class="about-photo" data-reveal>
-            <Image src={portrait} alt={`${site.name} at a lakeside, mountains behind`} widths={[400, 560, 800]} sizes="280px" loading="lazy" />
+            <Image src={presenting} alt={`${site.name} demoing Voyage AI, a route-planning assistant, on a projector`} widths={[480, 760, 1140]} sizes="380px" loading="lazy" />
+            <figcaption class="mono">Demoing Voyage AI, a route-planning assistant</figcaption>
           </figure>
         </div>
       </section>
@@ -267,6 +277,29 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
           <div class="outside-text" data-reveal>
             <h2 id="outside-title" class="label">{personal.label}</h2>
             <p class="personal">{personal.text}</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pool -->
+      <section id="pool" class="scene pool" data-scene aria-labelledby="pool-title">
+        <div class="inner pool-grid">
+          <figure class="reel" data-reveal>
+            <video
+              data-pool
+              src="/media/pool.mp4"
+              poster={poster.src}
+              muted
+              loop
+              playsinline
+              preload="none"
+              aria-label={`Clip of ${site.name} lining up a shot at a snooker table`}
+              width="720"
+              height="1280"></video>
+          </figure>
+          <div class="pool-text" data-reveal>
+            <h2 id="pool-title" class="label">{pool.label}</h2>
+            <p class="personal">{pool.text}</p>
           </div>
         </div>
       </section>
@@ -379,6 +412,18 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         }),
       );
       sync();
+
+      // Pool clip: plays only while on screen, never with reduced motion.
+      const clip = document.querySelector<HTMLVideoElement>("[data-pool]");
+      if (clip) {
+        new IntersectionObserver(
+          ([e]) => {
+            if (e.isIntersecting && !reduceQuery.matches) clip.play().catch(() => {});
+            else clip.pause();
+          },
+          { threshold: 0.5 },
+        ).observe(clip);
+      }
 
       // Chapter progress: pick the scene filling most of the central viewport band.
       const scenes = [...document.querySelectorAll<HTMLElement>("[data-scene]")];
@@ -591,7 +636,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         margin-top: clamp(32px, 5vw, 56px);
         max-width: 15ch;
         font-family: var(--serif);
-        font-size: clamp(46px, 8vw, 100px);
+        font-size: clamp(46px, 6.6vw, 86px);
         line-height: 1.02;
         font-weight: 400;
         letter-spacing: -0.025em;
@@ -637,6 +682,34 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       @keyframes nudge {
         50% {
           transform: translateY(3px);
+        }
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+        gap: clamp(32px, 5vw, 72px);
+        align-items: center;
+      }
+      .hero-photo {
+        margin: 0;
+        justify-self: end;
+      }
+      .hero-photo :global(img) {
+        width: 100%;
+        height: auto;
+        max-height: min(68svh, 520px);
+        aspect-ratio: 4 / 5;
+        object-fit: cover;
+        border-radius: 14px;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 30px 60px -32px rgb(0 0 0 / 0.35);
+      }
+      @media (max-width: 900px) {
+        .hero-grid {
+          grid-template-columns: 1fr;
+        }
+        .hero-photo {
+          display: none;
         }
       }
 
@@ -826,8 +899,8 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       /* ---------- Profile ---------- */
       .about-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 280px;
-        gap: clamp(32px, 6vw, 80px);
+        grid-template-columns: minmax(0, 1fr) 380px;
+        gap: clamp(32px, 5vw, 64px);
         align-items: start;
       }
       .about-photo {
@@ -836,9 +909,14 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       .about-photo :global(img) {
         width: 100%;
         height: auto;
-        aspect-ratio: 4 / 5;
+        aspect-ratio: 3 / 2;
         object-fit: cover;
         border-radius: 12px;
+      }
+      .about-photo figcaption {
+        margin-top: 10px;
+        font-size: 11.5px;
+        color: var(--faint);
       }
       @media (max-width: 900px) {
         .about-grid {
@@ -1065,6 +1143,42 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         }
         .ride img {
           aspect-ratio: 4 / 5;
+        }
+      }
+
+      /* ---------- Pool ---------- */
+      .pool-grid {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: clamp(32px, 6vw, 80px);
+        align-items: center;
+      }
+      .reel {
+        margin: 0;
+        height: min(72svh, 640px);
+        aspect-ratio: 9 / 16;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #111;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 30px 60px -32px rgb(0 0 0 / 0.4);
+      }
+      .reel video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      @media (max-width: 720px) {
+        .pool-grid {
+          grid-template-columns: 1fr;
+          justify-items: center;
+          gap: 20px;
+        }
+        .reel {
+          height: min(62svh, 560px);
+        }
+        .pool-text {
+          justify-self: stretch;
         }
       }
 

@@ -115,3 +115,8 @@ export const personal = {
   label: "Outside work",
   text: "When I'm away from the keyboard, I'm usually riding my Honda CB350C. Long rides are where I do my clearest thinking.",
 };
+
+export const pool = {
+  label: "Also",
+  text: "I love a good game of pool. My opponents usually need a rematch.",
+};
