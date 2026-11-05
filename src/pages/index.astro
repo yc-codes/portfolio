@@ -519,6 +519,9 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         align-items: center;
         gap: 12px;
         width: min(calc(100% - 32px), 460px);
+        padding: 0 8px;
+        border-radius: 12px;
+        background: var(--bg);
       }
       .story ol {
         flex: 1;
@@ -533,7 +536,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       }
       .story a {
         display: block;
-        padding: 8px 0; /* generous hit area around a 2px bar */
+        padding: 14px 0;
       }
       .bar {
         display: block;
@@ -614,6 +617,10 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       }
 
       /* ---------- Intro ---------- */
+      .intro {
+        /* Reserve room for the cue even when the content exceeds one screen. */
+        padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+      }
       .id {
         display: flex;
         flex-direction: column;
@@ -697,15 +704,8 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         max-height: min(68svh, 520px);
         aspect-ratio: 4 / 5;
         object-fit: cover;
-        /* Apple-style continuous corners */
         border-radius: 32px;
-        corner-shape: squircle;
         box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 30px 60px -32px rgb(0 0 0 / 0.35);
-      }
-      @supports (corner-shape: squircle) {
-        .hero-photo :global(img) {
-          border-radius: 56px;
-        }
       }
       @media (max-width: 900px) {
         .hero-grid {
@@ -926,6 +926,9 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       .about-photo {
         margin: 34px 0 0;
       }
+      .about-main {
+        container-type: inline-size;
+      }
       .about-photo :global(img) {
         width: 100%;
         height: auto;
@@ -964,7 +967,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         font-size: 15px;
         font-weight: 500;
       }
-      @media (max-width: 760px) {
+      @container (max-width: 600px) {
         .facts {
           grid-template-columns: 1fr 1fr;
         }
@@ -1002,6 +1005,16 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       }
       .exp {
         grid-template-columns: 1fr 1.4fr auto;
+      }
+      @container (max-width: 600px) {
+        .exp {
+          grid-template-columns: 1fr auto;
+          row-gap: 2px;
+        }
+        .exp .r-sub {
+          grid-column: 1 / -1;
+          grid-row: 2;
+        }
       }
       .arch {
         grid-template-columns: 56px 1.1fr 1.6fr 120px 16px;
@@ -1195,7 +1208,8 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
           gap: 20px;
         }
         .reel {
-          height: min(62svh, 560px);
+          width: min(100%, 34.875svh, 315px);
+          height: auto;
         }
         .pool-text {
           justify-self: stretch;
@@ -1378,8 +1392,8 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         background: var(--sunken);
       }
       .theme button {
-        width: 26px;
-        height: 26px;
+        width: 36px;
+        height: 36px;
         display: grid;
         place-items: center;
         border: 0;
