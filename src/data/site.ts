@@ -13,14 +13,14 @@ export const site = {
     "I work across the stack with TypeScript, React and Flutter, and care about the details that make software feel considered: performance, clarity and craft.",
   description:
     "Yash Chauhan is a software engineer in Vadodara, India, building products for the web and mobile with TypeScript, React, Next.js and Flutter.",
-  primaryContact: { label: "Connect on LinkedIn", href: "https://www.linkedin.com/in/yc9274" },
+  primaryContact: { label: "DM me on Instagram", href: "https://www.instagram.com/yc_codes" },
 };
 
 export const links = [
+  { label: "Instagram", href: "https://www.instagram.com/yc_codes", handle: "@yc_codes" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/yc9274", handle: "in/yc9274" },
   { label: "GitHub", href: "https://github.com/yc-codes", handle: "yc-codes" },
   { label: "X", href: "https://x.com/yc_codes", handle: "@yc_codes" },
-  { label: "Instagram", href: "https://www.instagram.com/yc_codes", handle: "@yc_codes" },
   { label: "Telegram", href: "https://t.me/yc_codes", handle: "@yc_codes" },
 ];
 
