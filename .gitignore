@@ -26,3 +26,5 @@ pnpm-debug.log*
 # raw photo originals and review scratch
 images/
 .review/
+.vercel
+.env*
