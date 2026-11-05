@@ -207,6 +207,8 @@ p {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+    /* Paging animates every flick; let these visitors scroll freely. */
+    scroll-snap-type: none;
   }
   *,
   *::before,
