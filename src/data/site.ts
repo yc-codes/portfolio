@@ -17,11 +17,11 @@ export const site = {
 };
 
 export const links = [
-  { label: "Instagram", href: "https://www.instagram.com/yc_codes", handle: "@yc_codes" },
-  { label: "X", href: "https://x.com/yc_codes", handle: "@yc_codes" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/yc9274", handle: "in/yc9274" },
-  { label: "GitHub", href: "https://github.com/yc-codes", handle: "yc-codes" },
-  { label: "Telegram", href: "https://t.me/yc_codes", handle: "@yc_codes" },
+  { label: "Instagram", href: "https://www.instagram.com/yc_codes", handle: "@yc_codes", note: "Fastest way to reach me" },
+  { label: "X", href: "https://x.com/yc_codes", handle: "@yc_codes", note: "Posts and DMs" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/yc9274", handle: "in/yc9274", note: "Work history" },
+  { label: "GitHub", href: "https://github.com/yc-codes", handle: "yc-codes", note: "Code and open source" },
+  { label: "Telegram", href: "https://t.me/yc_codes", handle: "@yc_codes", note: "Direct chat" },
 ];
 
 export type Project = {

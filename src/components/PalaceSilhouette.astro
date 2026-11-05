@@ -1,27 +1,193 @@
 ---
-// Original, simplified elevation inspired by the palace's tower, dome and arcades.
-const arches = [42, 62, 82, 102, 122, 142, 190, 210, 230, 310, 330, 350, 382, 402, 422, 442, 462];
+// Line elevation of Laxmi Vilas Palace, Vadodara, traced from a frontal photo
+// of the south facade. Coordinates are in the photo's pixel space (ground at
+// y = 1040), so proportions match the real building: the domed towers of the
+// west wing, the clock tower, the central dome flanked by two arched pavilions,
+// and the three hooded gables of the east wing.
+
+const GROUND = 1040;
+const r = (n: number) => Math.round(n * 10) / 10;
+
+// Ribbed palace dome on a band, with a finial (and optional lantern).
+const dome = (cx: number, base: number, w: number, top: number, fin: number, lantern = false) => {
+  const h = base - top;
+  let d =
+    `M${r(cx - 0.45 * w)} ${base}` +
+    `C${r(cx - 0.56 * w)} ${r(base - 0.45 * h)} ${r(cx - 0.34 * w)} ${r(top + 0.03 * h)} ${cx} ${top}` +
+    `C${r(cx + 0.34 * w)} ${r(top + 0.03 * h)} ${r(cx + 0.56 * w)} ${r(base - 0.45 * h)} ${r(cx + 0.45 * w)} ${base}` +
+    `M${r(cx - 0.55 * w)} ${base}H${r(cx + 0.55 * w)}`;
+  if (lantern) {
+    const lw = w * 0.16;
+    const lb = top - h * 0.05;
+    const lt = lb - lw * 1.1;
+    d += `M${r(cx - lw / 2)} ${r(top + 2)}V${r(lb)}H${r(cx + lw / 2)}V${r(top + 2)}`;
+    d += `M${r(cx - lw * 0.55)} ${r(lb)}Q${r(cx - lw * 0.5)} ${r(lt)} ${cx} ${r(lt)}Q${r(cx + lw * 0.5)} ${r(lt)} ${r(cx + lw * 0.55)} ${r(lb)}`;
+    d += `M${cx} ${r(lt)}V${fin}`;
+  } else {
+    d += `M${cx} ${top}V${fin}`;
+  }
+  return d;
+};
+
+// Tower shaft from y0 (bottom) up to y1, with a projecting eave on top.
+const shaft = (x0: number, x1: number, y0: number, y1: number, eave = 6) =>
+  `M${x0} ${y0}V${y1}M${x1} ${y0}V${y1}M${x0 - eave} ${y1}H${x1 + eave}`;
+
+// Pointed spire turret (east wing).
+const spire = (cx: number, base: number, top: number, w = 18) =>
+  `M${cx - w / 2} ${base}V${base - 30}` +
+  `C${cx - w / 2} ${base - 48} ${cx - 2} ${top + 14} ${cx} ${top}` +
+  `C${cx + 2} ${top + 14} ${cx + w / 2} ${base - 48} ${cx + w / 2} ${base - 30}V${base}`;
+
+// Rounded hood gable springing at y = spring, with an inner reveal and pinnacles.
+const gable = (x0: number, x1: number, spring: number, top: number, pins = 0) => {
+  const cx = (x0 + x1) / 2;
+  const rx = (x1 - x0) / 2;
+  const leg = 22;
+  const ry = spring - leg - top;
+  const inset = rx * 0.2;
+  let d =
+    `M${x0} ${spring}V${spring - leg}A${r(rx)} ${r(ry)} 0 0 1 ${x1} ${spring - leg}V${spring}` +
+    `M${r(x0 + inset)} ${spring}V${spring - leg}A${r(rx - inset)} ${r(ry - inset)} 0 0 1 ${r(x1 - inset)} ${spring - leg}V${spring}`;
+  for (let i = 0; i < pins; i++) {
+    const t = Math.PI * (0.22 + (0.56 * i) / Math.max(1, pins - 1));
+    const px = cx - rx * Math.cos(t);
+    const py = spring - leg - ry * Math.sin(t);
+    const len = i === (pins - 1) / 2 ? 30 : 14;
+    d += `M${r(px)} ${r(py)}V${r(py - len)}`;
+  }
+  return d;
+};
+
+// Pointed arch opening, open at the bottom.
+const arch = (x: number, w: number, base: number, spring: number) => {
+  const rad = w * 0.75;
+  const rise = Math.sqrt(rad * rad - (rad - w / 2) ** 2);
+  return `M${r(x)} ${base}V${spring}A${r(rad)} ${r(rad)} 0 0 1 ${r(x + w / 2)} ${r(spring - rise)}A${r(rad)} ${r(rad)} 0 0 1 ${r(x + w)} ${spring}V${base}`;
+};
+const arcade = (x0: number, x1: number, n: number, w: number, base: number, spring: number) => {
+  const gap = (x1 - x0 - n * w) / (n + 1);
+  return Array.from({ length: n }, (_, i) => arch(x0 + gap + i * (w + gap), w, base, spring)).join("");
+};
+
+// Mirror helper for the symmetrical central composition (axis x = 962.5).
+const m = (x: number) => 1925 - x;
+
+// ---- Massing: the roofline of the main block, left to right. ----
+const outline =
+  `M80 ${GROUND}V952H108V860H150V952H166V893H172V812H234V893H245V848H385V865H430V813H493V828` +
+  `H602V500H708V828H745V800H880V725H1045V800H1180V840H1360V818H1393V830` +
+  `H1815V806H1868V842H1880V${GROUND}`;
+
+// ---- Skyline ornaments ----
+const west = [
+  dome(129, 857, 40, 828, 810),
+  `M114 857V862M144 857V862`,
+  `M185 812V790M229 812V790`,
+  dome(207, 788, 56, 735, 716),
+  `M262 848V792M378 848V792M254 792H386`,
+  dome(320, 789, 94, 730, 680, true),
+  dome(268, 792, 20, 766, 756),
+  dome(372, 792, 20, 766, 756),
+  `M442 813V792M485 813V792`,
+  dome(463, 790, 52, 745, 720),
+  `M532 828V816M558 828V816`,
+  dome(545, 815, 34, 784, 770),
+].join("");
+
+const clockTower = [
+  // cornices
+  ...[805, 752, 700, 648, 595].map((y) => `M597 ${y}H713`),
+  `M596 500H714`,
+  // corner turrets
+  shaft(605, 621, 500, 487, 4),
+  dome(613, 486, 18, 470, 461),
+  shaft(689, 705, 500, 487, 4),
+  dome(697, 486, 18, 470, 461),
+  // open belvedere
+  `M638 500V465M650 500V470M664 500V470M676 500V465`,
+  `M629 463H685M645 463V449M669 463V449`,
+  dome(657, 448, 36, 412, 391, true),
+].join("");
+
+const centre = [
+  // drum and great dome
+  `M902 725V662M1023 725V662M884 660H1041`,
+  dome(962, 657, 160, 567, 500, true),
+  dome(888, 725, 20, 703, 693),
+  dome(1037, 725, 20, 703, 693),
+  // central bay hood
+  `M905 800V770A57.5 34 0 0 1 1020 770V800`,
+  // flanking pavilions (mirrored)
+  ...[758, 868].flatMap((x) => [shaft(x - 11, x + 11, 800, 746, 4), dome(x, 745, 26, 720, 707)]),
+  ...[758, 868].flatMap((x) => [shaft(m(x) - 11, m(x) + 11, 800, 746, 4), dome(m(x), 745, 26, 720, 707)]),
+  gable(776, 856, 800, 734, 1),
+  gable(m(856), m(776), 800, 734, 1),
+].join("");
+
+const east = [
+  `M1215 840V826M1265 840V826`,
+  dome(1240, 826, 58, 800, 784),
+  dome(1377, 818, 34, 784, 770),
+  spire(1405, 830, 752),
+  gable(1420, 1513, 830, 774, 3),
+  shaft(1518, 1546, 830, 764, 5),
+  dome(1532, 760, 34, 727, 712),
+  gable(1550, 1660, 830, 720, 5),
+  shaft(1661, 1689, 830, 764, 5),
+  dome(1675, 760, 34, 727, 712),
+  gable(1700, 1793, 830, 774, 3),
+  spire(1806, 830, 752),
+  dome(1841, 803, 44, 770, 756),
+].join("");
+
+// ---- Facade detail: string courses, arcades, windows. ----
+const courses = [
+  `M80 960H1880`,
+  `M108 902H602M708 902H1880`,
+].join("");
+
+const openings = [
+  // ground-floor arcades
+  arcade(166, 600, 10, 20, GROUND, 1014),
+  arcade(708, 745, 1, 18, GROUND, 1016),
+  arcade(745, 880, 3, 24, GROUND, 1012),
+  arch(934, 56, GROUND, 1004),
+  arcade(1045, 1180, 3, 24, GROUND, 1012),
+  arcade(1180, 1360, 5, 22, GROUND, 1012),
+  arcade(1393, 1630, 6, 22, GROUND, 1012),
+  arch(1640, 60, GROUND, 992),
+  arcade(1705, 1868, 4, 22, GROUND, 1012),
+  // first floor
+  arcade(745, 880, 3, 18, 955, 930),
+  arcade(905, 1020, 3, 20, 955, 922),
+  arcade(1045, 1180, 3, 18, 955, 930),
+  // upper floor
+  arcade(245, 385, 3, 14, 895, 872),
+  arcade(493, 602, 4, 12, 895, 874),
+  arcade(905, 1020, 3, 16, 865, 838),
+  arcade(1180, 1360, 6, 12, 895, 874),
+  arcade(1420, 1513, 2, 14, 895, 870),
+  arcade(1550, 1660, 2, 18, 895, 862),
+  arcade(1700, 1793, 2, 14, 895, 870),
+  // clock tower
+  arcade(605, 705, 3, 8, 580, 566),
+  arch(645, 22, 640, 618),
+  arch(639, 34, 692, 664),
+  arch(651, 10, 738, 718),
+  arch(651, 10, 792, 772),
+  // drum
+  arcade(902, 1023, 4, 14, 718, 692),
+].join("");
 ---
 
-<svg viewBox="0 0 520 200" fill="none" aria-hidden="true" focusable="false">
-  <g stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
-    <!-- Long wings and the asymmetric bell tower. -->
-    <path d="M20 184V121H34V112H150V96H156V57H152V53H158V36H155V32H162V25Q162 17 169 13V6H171V13Q178 17 178 25V32H184V36H181V53H187V57H183V96H189V107H196V120H244V84H239V80H243Q245 57 269 47V40H266V37H269V29H271V37H274V40H271V47Q295 57 297 80H301V84H296V120H366V115H378V121H482V137H500V184Z" />
-    <path d="M31 122V108H28Q28 95 40 90V83H42V90Q54 95 54 108H51V122ZM463 123V108H460Q460 95 472 90V83H474V90Q486 95 486 108H483V123Z" />
-    <!-- Central dome and flanking cupolas. -->
-    <path d="M224 124V99H220V95H224Q224 86 232 82V76H234V82Q242 86 242 95H246V99H242V124ZM298 124V99H294V95H298Q298 86 306 82V76H308V82Q316 86 316 95H320V99H316V124Z" />
-    <path d="M196 121Q199 102 216 102Q233 102 236 121ZM304 121Q307 102 324 102Q341 102 344 121Z" />
-    <path d="M0 184H520" />
-  </g>
-  <g stroke="currentColor" stroke-width="0.8" opacity="0.65">
-    <path d="M34 130H150M34 154H150M189 132H244M296 132H366M378 132H482M378 154H482M154 96H185M157 77H183M157 56H183M243 84H297M244 119H296M244 153H296M20 180H500" />
-  </g>
-  <g stroke="currentColor" stroke-width="0.9" stroke-linejoin="round" opacity="0.8">
-    {arches.map((x) => <path d={`M${x} 178v-12a5 5 0 0 1 10 0v12Z`} />)}
-    {[44, 64, 84, 104, 124, 144, 384, 404, 424, 444, 464].map((x) => <path d={`M${x} 148v-9a3 3 0 0 1 6 0v9Z`} />)}
-    {[161, 171].map((x) => <path d={`M${x} 49V40a3 3 0 0 1 6 0v9Z`} />)}
-    <path d="M165 72v-7a5 5 0 0 1 10 0v7ZM166 91v-9a4 4 0 0 1 8 0v9ZM165 117v-12a5 5 0 0 1 10 0v12ZM259 184v-19a11 11 0 0 1 22 0v19ZM263 145v-12a7 7 0 0 1 14 0v12Z" />
-    {[251, 266, 281].map((x) => <path d={`M${x} 105V94a4 4 0 0 1 8 0v11Z`} />)}
+<svg viewBox="55 380 1850 668" fill="none" aria-hidden="true" focusable="false">
+  <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <path d={`M55 ${GROUND}H1905`} stroke-width="1.3" vector-effect="non-scaling-stroke" />
+    <path d={outline} stroke-width="1.3" vector-effect="non-scaling-stroke" />
+    <path d={west + clockTower + centre + east} stroke-width="1.15" vector-effect="non-scaling-stroke" />
+    <path d={openings} stroke-width="0.9" opacity="0.6" vector-effect="non-scaling-stroke" />
+    <path d={courses} stroke-width="0.9" opacity="0.45" vector-effect="non-scaling-stroke" />
   </g>
 </svg>
 

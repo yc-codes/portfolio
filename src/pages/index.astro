@@ -25,7 +25,6 @@ const chapters = [
   { id: "top", name: "Introduction" },
   ...projects.map((p) => ({ id: p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name: p.title })),
   { id: "about", name: "Profile" },
-  { id: "presentation", name: "Presenting Voyage AI" },
   { id: "toolkit", name: "Toolkit" },
   { id: "archive", name: "Archive" },
   { id: "outside", name: "Outside work" },
@@ -178,39 +177,35 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       <!-- 05 Profile -->
       <section id="about" class="scene about" data-scene aria-labelledby="about-title">
         <div class="inner">
-          <div class="about-main" data-reveal>
-            <h2 id="about-title" class="label">Profile</h2>
-            <dl class="facts">
-              <div><dt class="label">Currently</dt><dd>Software Engineer at <a class="tlink" href="https://kodecreators.com/" target="_blank" rel="noopener noreferrer">Kode Creators</a></dd></div>
-              <div><dt class="label">Focus</dt><dd>Web &amp; mobile products</dd></div>
-              <div><dt class="label">Open source</dt><dd>json2ts · 61 stars</dd></div>
-              <div><dt class="label">Building since</dt><dd>2017</dd></div>
-            </dl>
+          <h2 id="about-title" class="label" data-reveal>Profile</h2>
+          <div class="about-grid">
+            <div class="about-main" data-reveal>
+              <dl class="facts">
+                <div><dt class="label">Currently</dt><dd>Software Engineer at <a class="tlink" href="https://kodecreators.com/" target="_blank" rel="noopener noreferrer">Kode Creators</a></dd></div>
+                <div><dt class="label">Focus</dt><dd>Web &amp; mobile products</dd></div>
+                <div><dt class="label">Open source</dt><dd>json2ts · 61 stars</dd></div>
+                <div><dt class="label">Building since</dt><dd>2017</dd></div>
+              </dl>
 
-            <h3 class="label sub-label">Experience</h3>
-            <ul class="rows">
-              {
-                experience.map((e) => (
-                  <li class="row exp">
-                    <span class="r-main">{e.orgHref ? <a class="tlink" href={e.orgHref} target="_blank" rel="noopener noreferrer">{e.org}</a> : e.org}</span>
-                    <span class="r-sub">{e.role}</span>
-                    <span class="r-meta mono">{e.period}</span>
-                  </li>
-                ))
-              }
-            </ul>
+              <h3 class="label sub-label">Experience</h3>
+              <ul class="rows">
+                {
+                  experience.map((e) => (
+                    <li class="row exp">
+                      <span class="r-main">{e.orgHref ? <a class="tlink" href={e.orgHref} target="_blank" rel="noopener noreferrer">{e.org}</a> : e.org}</span>
+                      <span class="r-sub">{e.role}</span>
+                      <span class="r-meta mono">{e.period}</span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
 
+            <figure class="about-photo" data-reveal>
+              <Image src={presenting} alt={`${site.name} demoing Voyage AI, a route-planning assistant, on a projector`} widths={[640, 960, 1320, 1980]} sizes="(max-width: 900px) calc(100vw - 32px), 660px" loading="lazy" />
+              <figcaption class="mono"><span>Demoing Voyage AI</span><span>A route-planning assistant</span></figcaption>
+            </figure>
           </div>
-        </div>
-      </section>
-
-      <section id="presentation" class="scene presentation" data-scene aria-labelledby="presentation-title">
-        <div class="inner">
-          <figure class="presentation-photo" data-reveal>
-            <h2 id="presentation-title" class="label">Presenting Voyage AI</h2>
-            <Image src={presenting} alt={`${site.name} demoing Voyage AI, a route-planning assistant, on a projector`} widths={[640, 960, 1440, 1980]} sizes="(max-width: 720px) calc(100vw - 32px), (max-width: 1024px) calc(100vw - 64px), 960px" loading="lazy" />
-            <figcaption class="mono">Demoing a route-planning assistant</figcaption>
-          </figure>
         </div>
       </section>
 
@@ -320,7 +315,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
           <div class="f-card f-location">
             <div class="f-card-heading">
               <p class="label">Based in</p>
-              <span class="mono f-daypart" data-daypart>India standard time</span>
+              <span class="mono f-status" data-status><i aria-hidden="true"></i><span data-status-text>India</span></span>
             </div>
             <div class="f-location-info">
               <div>
@@ -329,26 +324,29 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
               </div>
               <div class="f-clock">
                 <p class="f-time"><span data-clock>--:--</span></p>
-                <p class="mono f-zone">IST · UTC+5:30</p>
+                <p class="mono f-zone">IST · <span data-tzdiff>UTC+5:30</span></p>
               </div>
             </div>
             <figure class="f-palace">
               <PalaceSilhouette />
-              <figcaption class="mono">Laxmi Vilas Palace</figcaption>
+              <figcaption class="mono"><span>Laxmi Vilas Palace</span><span>Completed 1890</span></figcaption>
             </figure>
           </div>
 
           <div class="f-card f-social">
             <div class="f-card-heading">
               <p class="label">Elsewhere</p>
-              <span class="mono f-social-note">Around the internet</span>
+              <span class="mono f-social-note">DMs open</span>
             </div>
             <ul class="f-links" aria-label="Profiles">
               {
                 links.map((l) => (
                   <li>
                     <a href={l.href} target="_blank" rel="me noopener noreferrer">
-                      <span>{l.label}</span>
+                      <span class="f-link-name">
+                        <span>{l.label}</span>
+                        <span class="f-link-note">{l.note}</span>
+                      </span>
                       <span class="mono">{l.handle}</span>
                       <span class="r-arrow" set:html={arrow} />
                     </a>
@@ -387,12 +385,23 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       const tz = "Asia/Kolkata";
       const fmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz });
       const hourFmt = new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: tz });
-      const daypart = (h: number) => (h < 5 ? "Night" : h < 12 ? "Morning" : h < 17 ? "Afternoon" : h < 21 ? "Evening" : "Night");
+      const status = document.querySelector<HTMLElement>("[data-status]");
+      const statusText = document.querySelector("[data-status-text]");
+      const tzDiff = document.querySelector("[data-tzdiff]");
       const tick = () => {
         const now = new Date();
         document.querySelectorAll("[data-clock]").forEach((el) => (el.textContent = fmt.format(now)));
-        const dp = document.querySelector("[data-daypart]");
-        if (dp) dp.textContent = daypart(Number(hourFmt.format(now)));
+        const h = Number(hourFmt.format(now));
+        const awake = h >= 9 && h < 23;
+        if (status) status.dataset.awake = String(awake);
+        if (statusText) statusText.textContent = awake ? "Likely around" : "Likely asleep";
+        if (tzDiff) {
+          // IST is UTC+5:30 all year; compare with the visitor's current offset.
+          const diff = 330 + now.getTimezoneOffset();
+          const abs = Math.abs(diff);
+          const span = `${Math.floor(abs / 60)}h${abs % 60 ? ` ${abs % 60}m` : ""}`;
+          tzDiff.textContent = diff === 0 ? "Same time as you" : `${span} ${diff > 0 ? "ahead of" : "behind"} you`;
+        }
       };
       tick();
       setInterval(tick, 15_000);
@@ -894,26 +903,48 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       .about-main {
         container-type: inline-size;
       }
-      .presentation-photo {
-        max-width: min(960px, calc(150svh - 330px));
-        margin: 0 auto;
+      .about-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+        gap: clamp(32px, 5vw, 56px);
+        align-items: start;
+        margin-top: 18px;
       }
-      .presentation-photo h2 {
-        margin-bottom: 20px;
+      .about-grid .facts {
+        margin-top: 0;
       }
-      .presentation-photo :global(img) {
-        width: auto;
+      .about-photo {
+        margin: 0;
+      }
+      .about-photo :global(img) {
+        display: block;
+        width: 100%;
         height: auto;
-        max-width: 100%;
-        max-height: calc(100svh - 220px);
-        margin-inline: auto;
-        object-fit: contain;
+        max-height: calc(100svh - 260px);
+        aspect-ratio: 3 / 2;
+        object-fit: cover;
         border-radius: 12px;
       }
-      .presentation-photo figcaption {
-        margin-top: 12px;
+      .about-photo figcaption {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 10px;
         font-size: 11.5px;
         color: var(--faint);
+      }
+      @media (max-width: 900px) {
+        .about-grid {
+          grid-template-columns: 1fr;
+          gap: 24px;
+        }
+        .about-photo {
+          order: -1;
+        }
+        .about-photo :global(img) {
+          aspect-ratio: 16 / 10;
+          max-height: none;
+        }
       }
       .facts {
         display: grid;
@@ -1254,7 +1285,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       }
       .f-grid {
         display: grid;
-        grid-template-columns: 1fr 1.15fr;
+        grid-template-columns: 1.1fr 1fr;
         gap: 20px;
       }
       .f-card {
@@ -1270,9 +1301,24 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         justify-content: space-between;
         gap: 12px;
       }
-      .f-daypart, .f-social-note {
+      .f-status, .f-social-note {
         color: var(--muted);
         font-size: 11px;
+      }
+      .f-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .f-status i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--faint);
+      }
+      .f-status[data-awake="true"] i {
+        background: #5fae7a;
+        box-shadow: 0 0 0 3px color-mix(in oklab, #5fae7a 22%, transparent);
       }
       .f-location {
         --palace-ink: color-mix(in oklab, var(--ink) 45%, #a88655);
@@ -1325,10 +1371,32 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         color: var(--muted);
         font-size: 10px;
       }
+      .f-social {
+        display: flex;
+        flex-direction: column;
+      }
       .f-links {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
         list-style: none;
         margin: 17px 0 0;
         padding: 0;
+      }
+      .f-links li {
+        display: flex;
+        flex: 1;
+      }
+      .f-links li > a { flex: 1; }
+      .f-link-name {
+        display: grid;
+        gap: 2px;
+        min-width: 0;
+      }
+      .f-link-note {
+        color: var(--muted);
+        font-size: 12.5px;
+        font-weight: 400;
       }
       .f-links li + li { border-top: 1px solid var(--line); }
       .f-links a {
@@ -1336,7 +1404,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         grid-template-columns: 1fr auto 24px;
         align-items: center;
         gap: 14px;
-        min-height: 51px;
+        min-height: 56px;
         margin-inline: -10px;
         padding: 10px;
         border-radius: 6px;
