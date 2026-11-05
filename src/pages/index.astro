@@ -95,7 +95,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
             </div>
           </div>
           <h1 data-reveal set:html={site.headline} />
-          <p class="sub" data-reveal>{site.subhead}</p>
+          <p class="sub" data-reveal>{aiNote}</p>
           <div class="actions" data-reveal>
             <a class="btn primary" href={site.primaryContact.href} rel="noopener">{site.primaryContact.label}<Fragment set:html={arrow} /></a>
             <a class="btn" href="https://github.com/yc-codes" rel="noopener">GitHub<Fragment set:html={arrow} /></a>
@@ -229,7 +229,6 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
               ))
             }
           </div>
-          <p class="ai-note">{aiNote}</p>
         </div>
       </section>
 
