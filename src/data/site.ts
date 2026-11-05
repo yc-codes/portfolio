@@ -7,6 +7,7 @@ export const site = {
   role: "Software Engineer",
   location: "Vadodara, India",
   timezone: "Asia/Kolkata",
+  email: "yash@kodecreators.com",
   handle: "yc_codes",
   headline: "I build software for people with <em>better things</em> to do.",
   subhead:
@@ -17,6 +18,7 @@ export const site = {
 };
 
 export const links = [
+  { label: "Email", href: "mailto:yash@kodecreators.com", handle: "yash@kodecreators.com", note: "Work and project enquiries" },
   { label: "Instagram", href: "https://www.instagram.com/yc_codes", handle: "@yc_codes", note: "Fastest way to reach me" },
   { label: "X", href: "https://x.com/yc_codes", handle: "@yc_codes", note: "Posts and DMs" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/yc9274", handle: "in/yc9274", note: "Work history" },
@@ -42,7 +44,7 @@ export const projects: Project[] = [
   {
     title: "The Device Index",
     year: "2026",
-    href: "https://the-apple-index.vercel.app",
+    href: "https://the-device-index.vercel.app",
     kind: "Product",
     summary:
       "A price-comparison index for laptops, phones, tablets and wearables. It normalises the same configuration across regions and converts it to your currency, so buyers can see where a device is genuinely cheapest.",
@@ -53,7 +55,7 @@ export const projects: Project[] = [
     ],
     image: deviceIndex,
     imageAlt: "The Device Index homepage showing a MacBook Air price comparison across countries",
-    url: "the-apple-index.vercel.app",
+    url: "the-device-index.vercel.app",
   },
   {
     title: "json2ts",
@@ -88,7 +90,7 @@ export const capabilities = [
 ];
 
 export const aiNote =
-  "Claude, Codex and other agents help me build almost anything. I supply the architecture, context and healthy suspicion.";
+  "I use Claude, Codex and other agents daily, and own the architecture, context and review that make their output shippable.";
 
 export const archive = [
   { year: "2023", title: "vscode-react-lazy-imports", note: "VS Code helper for React lazy imports", stack: "TypeScript", href: "https://github.com/yc-codes/vscode-react-lazy-imports" },

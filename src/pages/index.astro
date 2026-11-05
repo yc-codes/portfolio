@@ -44,7 +44,8 @@ const jsonLd = {
   address: { "@type": "PostalAddress", addressLocality: "Vadodara", addressCountry: "IN" },
   url: canonical,
   image: ogImage,
-  sameAs: links.map((l) => l.href),
+  email: `mailto:${site.email}`,
+  sameAs: links.filter((l) => l.href.startsWith("http")).map((l) => l.href),
 };
 const arrow = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 11L11 5M11 5H6M11 5V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10M8 13l-4.5-4.5M8 13l4.5-4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -110,9 +111,10 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
             <p class="id-role">{site.role} · {site.location}</p>
           </div>
           <h1 data-reveal set:html={site.headline} />
-          <p class="sub" data-reveal>{aiNote}</p>
+          <p class="sub" data-reveal>{site.subhead}</p>
           <div class="actions" data-reveal>
             <a class="btn primary" href={site.primaryContact.href} target="_blank" rel="noopener noreferrer">{site.primaryContact.label}<Fragment set:html={arrow} /></a>
+            <a class="btn" href={`mailto:${site.email}`}>Email me</a>
             <a class="btn" href="https://github.com/yc-codes" target="_blank" rel="noopener noreferrer">GitHub<Fragment set:html={arrow} /></a>
           </div>
           </div>
@@ -239,6 +241,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
               ))
             }
           </div>
+          <p class="caps-note">{aiNote}</p>
         </div>
       </section>
 
@@ -316,10 +319,10 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         <div class="f-cta" data-reveal>
           <p class="label">Contact</p>
           <h2>Have a project or role <em>in mind?</em></h2>
-          <p class="f-sub">I'm happy to talk about product engineering, web and mobile work, or anything you're building. I'm very online on Instagram, so a DM there is the fastest way to reach me.</p>
+          <p class="f-sub">I'm happy to talk about product engineering, web and mobile work, or anything you're building. A DM on Instagram is the fastest way to reach me; for anything work-related, email works just as well.</p>
           <div class="actions">
             <a class="btn primary" href={site.primaryContact.href} target="_blank" rel="noopener noreferrer">{site.primaryContact.label}<Fragment set:html={arrow} /></a>
-            <a class="btn" href="https://x.com/yc_codes" target="_blank" rel="noopener noreferrer">Message on X<Fragment set:html={arrow} /></a>
+            <a class="btn" href={`mailto:${site.email}`}>{site.email}</a>
           </div>
         </div>
 
@@ -354,7 +357,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
               {
                 links.map((l) => (
                   <li>
-                    <a href={l.href} target="_blank" rel="me noopener noreferrer">
+                    <a href={l.href} {...(l.href.startsWith("http") ? { target: "_blank", rel: "me noopener noreferrer" } : {})}>
                       <span class="f-link-name">
                         <span>{l.label}</span>
                         <span class="f-link-note">{l.note}</span>
@@ -1126,6 +1129,14 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       .caps > div + div {
         padding-left: 16px;
         border-left: 1px solid var(--line);
+      }
+      .caps-note {
+        margin-top: 40px;
+        max-width: 560px;
+        font-family: var(--serif);
+        font-size: clamp(19px, 1.8vw, 22px);
+        line-height: 1.45;
+        color: var(--muted);
       }
       .caps h3 {
         margin: 0;
