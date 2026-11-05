@@ -1,0 +1,30 @@
+---
+// Original, simplified elevation inspired by the palace's tower, dome and arcades.
+const arches = [42, 62, 82, 102, 122, 142, 190, 210, 230, 310, 330, 350, 382, 402, 422, 442, 462];
+---
+
+<svg viewBox="0 0 520 200" fill="none" aria-hidden="true" focusable="false">
+  <g stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Long wings and the asymmetric bell tower. -->
+    <path d="M20 184V121H34V112H150V96H156V57H152V53H158V36H155V32H162V25Q162 17 169 13V6H171V13Q178 17 178 25V32H184V36H181V53H187V57H183V96H189V107H196V120H244V84H239V80H243Q245 57 269 47V40H266V37H269V29H271V37H274V40H271V47Q295 57 297 80H301V84H296V120H366V115H378V121H482V137H500V184Z" />
+    <path d="M31 122V108H28Q28 95 40 90V83H42V90Q54 95 54 108H51V122ZM463 123V108H460Q460 95 472 90V83H474V90Q486 95 486 108H483V123Z" />
+    <!-- Central dome and flanking cupolas. -->
+    <path d="M224 124V99H220V95H224Q224 86 232 82V76H234V82Q242 86 242 95H246V99H242V124ZM298 124V99H294V95H298Q298 86 306 82V76H308V82Q316 86 316 95H320V99H316V124Z" />
+    <path d="M196 121Q199 102 216 102Q233 102 236 121ZM304 121Q307 102 324 102Q341 102 344 121Z" />
+    <path d="M0 184H520" />
+  </g>
+  <g stroke="currentColor" stroke-width="0.8" opacity="0.65">
+    <path d="M34 130H150M34 154H150M189 132H244M296 132H366M378 132H482M378 154H482M154 96H185M157 77H183M157 56H183M243 84H297M244 119H296M244 153H296M20 180H500" />
+  </g>
+  <g stroke="currentColor" stroke-width="0.9" stroke-linejoin="round" opacity="0.8">
+    {arches.map((x) => <path d={`M${x} 178v-12a5 5 0 0 1 10 0v12Z`} />)}
+    {[44, 64, 84, 104, 124, 144, 384, 404, 424, 444, 464].map((x) => <path d={`M${x} 148v-9a3 3 0 0 1 6 0v9Z`} />)}
+    {[161, 171].map((x) => <path d={`M${x} 49V40a3 3 0 0 1 6 0v9Z`} />)}
+    <path d="M165 72v-7a5 5 0 0 1 10 0v7ZM166 91v-9a4 4 0 0 1 8 0v9ZM165 117v-12a5 5 0 0 1 10 0v12ZM259 184v-19a11 11 0 0 1 22 0v19ZM263 145v-12a7 7 0 0 1 14 0v12Z" />
+    {[251, 266, 281].map((x) => <path d={`M${x} 105V94a4 4 0 0 1 8 0v11Z`} />)}
+  </g>
+</svg>
+
+<style>
+  svg { display: block; width: 100%; height: auto; }
+</style>

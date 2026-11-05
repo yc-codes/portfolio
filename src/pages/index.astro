@@ -1,5 +1,6 @@
 ---
 import { Image, getImage } from "astro:assets";
+import PalaceSilhouette from "../components/PalaceSilhouette.astro";
 import "../styles/global.css";
 import mountains from "../assets/footer-mountains.jpg";
 import rideLandscape from "../assets/photos/ride-sunset-landscape.jpg";
@@ -12,7 +13,6 @@ import { site, links, projects, experience, capabilities, archive, personal, aiN
 
 const year = new Date().getFullYear();
 const pad = (n: number) => String(n).padStart(2, "0");
-const rainbowSwatches = ["#ECE6DA", "#CDB894", "#8F7B58", "#4D5E53", "#1E2A2E"];
 
 // Art-directed ride photo: 4:5 on phones, 5:4 elsewhere.
 const rideWide = await getImage({ src: rideLandscape, widths: [960, 1440, 1920], format: "webp" });
@@ -25,6 +25,7 @@ const chapters = [
   { id: "top", name: "Introduction" },
   ...projects.map((p) => ({ id: p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name: p.title })),
   { id: "about", name: "Profile" },
+  { id: "presentation", name: "Presenting Voyage AI" },
   { id: "toolkit", name: "Toolkit" },
   { id: "archive", name: "Archive" },
   { id: "outside", name: "Outside work" },
@@ -38,7 +39,7 @@ const jsonLd = {
   "@type": "Person",
   name: site.name,
   jobTitle: site.role,
-  worksFor: { "@type": "Organization", name: "Kodemakers" },
+  worksFor: { "@type": "Organization", name: "Kode Creators", url: "https://kodecreators.com/" },
   address: { "@type": "PostalAddress", addressLocality: "Vadodara", addressCountry: "IN" },
   sameAs: links.map((l) => l.href),
 };
@@ -158,7 +159,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
                 </div>
 
                 <a class="p-media" href={p.href} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true" data-reveal>
-                  {p.image ? (
+                  {p.image && (
                     <div class="frame">
                       <div class="frame-bar">
                         <span class="dots"><i /><i /><i /></span>
@@ -166,22 +167,6 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
                       </div>
                       <Image src={p.image} alt={p.imageAlt ?? ""} widths={[720, 1080, 1440]} sizes="(max-width: 900px) 100vw, 640px" loading="lazy" />
                     </div>
-                  ) : (
-                    <figure class="palette">
-                      <div class="swatches">
-                        {rainbowSwatches.map((c) => (
-                          <span style={`background:${c}`} />
-                        ))}
-                      </div>
-                      <figcaption class="legend mono">
-                        {rainbowSwatches.map((c) => (
-                          <span>
-                            <i style={`background:${c}`} />
-                            {c}
-                          </span>
-                        ))}
-                      </figcaption>
-                    </figure>
                   )}
                 </a>
               </div>
@@ -192,11 +177,11 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
 
       <!-- 05 Profile -->
       <section id="about" class="scene about" data-scene aria-labelledby="about-title">
-        <div class="inner about-grid">
+        <div class="inner">
           <div class="about-main" data-reveal>
             <h2 id="about-title" class="label">Profile</h2>
             <dl class="facts">
-              <div><dt class="label">Currently</dt><dd>Software Engineer at Kodemakers</dd></div>
+              <div><dt class="label">Currently</dt><dd>Software Engineer at <a class="tlink" href="https://kodecreators.com/" target="_blank" rel="noopener noreferrer">Kode Creators</a></dd></div>
               <div><dt class="label">Focus</dt><dd>Web &amp; mobile products</dd></div>
               <div><dt class="label">Open source</dt><dd>json2ts · 61 stars</dd></div>
               <div><dt class="label">Building since</dt><dd>2017</dd></div>
@@ -216,9 +201,15 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
             </ul>
 
           </div>
-          <figure class="about-photo" data-reveal>
-            <Image src={presenting} alt={`${site.name} demoing Voyage AI, a route-planning assistant, on a projector`} widths={[480, 760, 1140]} sizes="380px" loading="lazy" />
-            <figcaption class="mono">Demoing Voyage AI, a route-planning assistant</figcaption>
+        </div>
+      </section>
+
+      <section id="presentation" class="scene presentation" data-scene aria-labelledby="presentation-title">
+        <div class="inner">
+          <figure class="presentation-photo" data-reveal>
+            <h2 id="presentation-title" class="label">Presenting Voyage AI</h2>
+            <Image src={presenting} alt={`${site.name} demoing Voyage AI, a route-planning assistant, on a projector`} widths={[640, 960, 1440, 1980]} sizes="(max-width: 720px) calc(100vw - 32px), (max-width: 1024px) calc(100vw - 64px), 960px" loading="lazy" />
+            <figcaption class="mono">Demoing a route-planning assistant</figcaption>
           </figure>
         </div>
       </section>
@@ -326,18 +317,32 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         </div>
 
         <div class="f-grid">
-          <div class="f-card">
-            <p class="label">Local time</p>
-            <p class="f-time"><span data-clock>--:--</span><span class="f-zone mono">IST</span></p>
-            <p class="f-place">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14s4.5-4.2 4.5-7.5a4.5 4.5 0 0 0-9 0C3.5 9.8 8 14 8 14Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path><circle cx="8" cy="6.5" r="1.6" fill="none" stroke="currentColor" stroke-width="1.3"></circle></svg>
-              Vadodara, Gujarat, India
-            </p>
-            <p class="mono f-note">UTC+5:30 · <span data-daypart>—</span></p>
+          <div class="f-card f-location">
+            <div class="f-card-heading">
+              <p class="label">Based in</p>
+              <span class="mono f-daypart" data-daypart>India standard time</span>
+            </div>
+            <div class="f-location-info">
+              <div>
+                <h3 class="f-place">Baroda<span aria-hidden="true">.</span></h3>
+                <p class="f-region">Gujarat, India</p>
+              </div>
+              <div class="f-clock">
+                <p class="f-time"><span data-clock>--:--</span></p>
+                <p class="mono f-zone">IST · UTC+5:30</p>
+              </div>
+            </div>
+            <figure class="f-palace">
+              <PalaceSilhouette />
+              <figcaption class="mono">Laxmi Vilas Palace</figcaption>
+            </figure>
           </div>
 
-          <div class="f-card">
-            <p class="label">Elsewhere</p>
+          <div class="f-card f-social">
+            <div class="f-card-heading">
+              <p class="label">Elsewhere</p>
+              <span class="mono f-social-note">Around the internet</span>
+            </div>
             <ul class="f-links" aria-label="Profiles">
               {
                 links.map((l) => (
@@ -387,7 +392,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         const now = new Date();
         document.querySelectorAll("[data-clock]").forEach((el) => (el.textContent = fmt.format(now)));
         const dp = document.querySelector("[data-daypart]");
-        if (dp) dp.textContent = `${daypart(Number(hourFmt.format(now)))} in Vadodara`;
+        if (dp) dp.textContent = daypart(Number(hourFmt.format(now)));
       };
       tick();
       setInterval(tick, 15_000);
@@ -842,37 +847,6 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         object-fit: cover;
         object-position: top left;
       }
-      .palette {
-        margin: 0;
-      }
-      .swatches {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        aspect-ratio: 4 / 3;
-        border-radius: 12px;
-        overflow: hidden;
-        border: 1px solid var(--line);
-        box-shadow: 0 24px 48px -28px rgb(0 0 0 / 0.28);
-      }
-      .legend {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px 18px;
-        margin-top: 14px;
-        font-size: 12px;
-        color: var(--muted);
-      }
-      .legend span {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-      }
-      .legend i {
-        width: 10px;
-        height: 10px;
-        border-radius: 3px;
-        box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
-      }
       @media (max-width: 900px) {
         .p-grid {
           grid-template-columns: 1fr;
@@ -917,37 +891,29 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       }
 
       /* ---------- Profile ---------- */
-      .about-grid {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 380px;
-        gap: clamp(32px, 5vw, 64px);
-        align-items: start;
-      }
-      .about-photo {
-        margin: 34px 0 0;
-      }
       .about-main {
         container-type: inline-size;
       }
-      .about-photo :global(img) {
-        width: 100%;
+      .presentation-photo {
+        max-width: min(960px, calc(150svh - 330px));
+        margin: 0 auto;
+      }
+      .presentation-photo h2 {
+        margin-bottom: 20px;
+      }
+      .presentation-photo :global(img) {
+        width: auto;
         height: auto;
-        aspect-ratio: 3 / 2;
-        object-fit: cover;
+        max-width: 100%;
+        max-height: calc(100svh - 220px);
+        margin-inline: auto;
+        object-fit: contain;
         border-radius: 12px;
       }
-      .about-photo figcaption {
-        margin-top: 10px;
+      .presentation-photo figcaption {
+        margin-top: 12px;
         font-size: 11.5px;
         color: var(--faint);
-      }
-      @media (max-width: 900px) {
-        .about-grid {
-          grid-template-columns: 1fr;
-        }
-        .about-photo {
-          display: none;
-        }
       }
       .facts {
         display: grid;
@@ -1288,80 +1254,128 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       }
       .f-grid {
         display: grid;
-        grid-template-columns: 1fr 1.4fr;
-        gap: 16px;
-      }
-      @media (max-width: 900px) {
-        .f-grid {
-          grid-template-columns: 1fr;
-        }
+        grid-template-columns: 1fr 1.15fr;
+        gap: 20px;
       }
       .f-card {
-        padding: 22px;
+        min-width: 0;
+        padding: 26px 28px;
         border: 1px solid var(--line);
         border-radius: var(--radius);
-        background: color-mix(in oklab, var(--surface) 86%, transparent);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
+        background: var(--surface);
       }
-      .f-time {
-        margin-top: 10px;
+      .f-card-heading {
         display: flex;
-        align-items: baseline;
-        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .f-daypart, .f-social-note {
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .f-location {
+        --palace-ink: color-mix(in oklab, var(--ink) 45%, #a88655);
+        display: flex;
+        flex-direction: column;
+      }
+      .f-location-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        margin-top: 25px;
+      }
+      .f-place {
         font-family: var(--serif);
-        font-size: 30px;
-        line-height: 1;
-        letter-spacing: -0.02em;
+        font-size: clamp(38px, 4vw, 48px);
+        font-weight: 400;
+        line-height: 1.1;
+        letter-spacing: -0.035em;
+      }
+      .f-place span { color: var(--palace-ink); }
+      .f-region {
+        margin-top: 5px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .f-clock { flex-shrink: 0; text-align: right; }
+      .f-time {
+        font-family: var(--serif);
+        font-size: 32px;
+        line-height: 1.1;
+        letter-spacing: -0.025em;
         font-variant-numeric: tabular-nums;
       }
       .f-zone {
-        font-size: 12px;
-        color: var(--faint);
-        letter-spacing: 0.04em;
-      }
-      .f-place {
-        margin-top: 16px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-weight: 500;
-        font-size: 15px;
-      }
-      .f-place svg {
-        width: 16px;
-        height: 16px;
-        color: var(--faint);
-      }
-      .f-note {
         margin-top: 6px;
-        color: var(--faint);
-        font-size: 13px;
+        font-size: 10px;
+        color: var(--muted);
+      }
+      .f-palace {
+        margin: auto 0 0;
+        padding-top: 16px;
+        color: var(--palace-ink);
+      }
+      .f-palace figcaption {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 10px;
       }
       .f-links {
         list-style: none;
-        margin: 10px 0 0;
+        margin: 17px 0 0;
         padding: 0;
       }
+      .f-links li + li { border-top: 1px solid var(--line); }
       .f-links a {
         display: grid;
-        grid-template-columns: 1fr auto 16px;
+        grid-template-columns: 1fr auto 24px;
         align-items: center;
-        gap: 16px;
-        padding: 9px 0;
-        border-bottom: 1px solid var(--line);
+        gap: 14px;
+        min-height: 51px;
+        margin-inline: -10px;
+        padding: 10px;
+        border-radius: 6px;
         font-weight: 500;
         font-size: 15px;
-      }
-      .f-links li:last-child a {
-        border-bottom: 0;
+        transition: background-color 160ms ease;
       }
       .f-links .mono {
-        color: var(--faint);
+        color: var(--muted);
         font-weight: 400;
+        font-size: 12px;
       }
-      .f-links a:hover .mono {
+      .f-links .r-arrow {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        color: var(--faint);
+        transition: transform 160ms ease, color 160ms ease;
+      }
+      .f-links a:hover, .f-links a:focus-visible { background: var(--sunken); }
+      .f-links a:hover .r-arrow, .f-links a:focus-visible .r-arrow {
         color: var(--ink);
+        transform: translate(2px, -2px);
+      }
+      @media (max-width: 900px) {
+        .f-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+        .f-card { padding: 22px; }
+        .f-social-note { display: none; }
+      }
+      @media (max-width: 720px) {
+        .f-grid { grid-template-columns: 1fr; }
+        .f-palace { padding-top: 20px; }
+        .f-palace :global(svg) { max-height: 180px; }
+        .f-social-note { display: inline; }
+      }
+      @media (min-width: 721px) and (max-width: 1050px) {
+        .f-location-info { align-items: flex-start; flex-direction: column; gap: 16px; }
+        .f-clock { text-align: left; }
       }
       .f-bottom {
         display: flex;

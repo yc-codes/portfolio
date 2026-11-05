@@ -72,23 +72,11 @@ export const projects: Project[] = [
     imageAlt: "json2ts interface: JSON input on the left, generated TypeScript on the right",
     url: "json2ts.vercel.app",
   },
-  {
-    title: "Rainbow",
-    year: "2021",
-    href: "https://github.com/yc-codes/rainbow",
-    kind: "Mobile app",
-    summary:
-      "A colour palette generator for Android, built in Flutter and published on the Play Store. Generates harmonious palettes and exports them for design work.",
-    stack: ["Flutter", "Dart"],
-    facts: [
-      { label: "Platform", value: "Android" },
-      { label: "GitHub", value: "6 stars" },
-    ],
-  },
+
 ];
 
 export const experience = [
-  { org: "Kodemakers", orgHref: "https://github.com/kodemakers", role: "Software Engineer", period: "Present" },
+  { org: "Kode Creators", orgHref: "https://kodecreators.com/", role: "Software Engineer", period: "Present" },
   { org: "Independent", role: "Open source & personal products", period: "2017 — Present" },
 ];
 
@@ -105,6 +93,7 @@ export const aiNote =
 export const archive = [
   { year: "2023", title: "vscode-react-lazy-imports", note: "VS Code helper for React lazy imports", stack: "TypeScript", href: "https://github.com/yc-codes/vscode-react-lazy-imports" },
   { year: "2022", title: "nushell-build", note: "CI to compile portable Nushell binaries", stack: "GitHub Actions", href: "https://github.com/yc-codes/nushell-build" },
+  { year: "2021", title: "Rainbow", note: "Colour palette generator for Android", stack: "Flutter / Dart", href: "https://github.com/yc-codes/rainbow" },
   { year: "2021", title: "Next.js i18n starter", note: "Next.js + Tailwind with localisation built in", stack: "Next.js", href: "https://github.com/yc-codes/next-tailwind-i18n-l10n-starter" },
   { year: "2021", title: "GitHub for Flutter", note: "A GitHub client built in Flutter", stack: "Flutter", href: "https://github.com/yc-codes/github-flutter" },
   { year: "2020", title: "Color Picker", note: "Lightweight colour picker for the web", stack: "HTML / JS", href: "https://github.com/yc-codes/color-picker" },
