@@ -170,6 +170,30 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
                   </div>
                 </div>
 
+                {p.video ? (
+                  <div class="p-media" data-reveal>
+                    <figure class="frame" data-clip-wrap>
+                      <div class="frame-bar">
+                        <span class="dots"><i /><i /><i /></span>
+                        <span class="url mono">{p.url}</span>
+                      </div>
+                      <div class="frame-screen">
+                        <video
+                          data-clip
+                          src={p.video.src}
+                          poster={p.video.poster}
+                          muted
+                          loop
+                          playsinline
+                          preload="none"
+                          aria-label={p.video.label}
+                          width="1280"
+                          height="800"></video>
+                        <button type="button" class="reel-toggle mono" data-clip-toggle aria-pressed="false">Pause</button>
+                      </div>
+                    </figure>
+                  </div>
+                ) : (
                 <a class="p-media" href={p.href} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true" data-reveal>
                   {p.image && (
                     <div class="frame">
@@ -181,6 +205,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
                     </div>
                   )}
                 </a>
+                )}
               </div>
             </section>
           ))
@@ -287,9 +312,9 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       <!-- Pool -->
       <section id="pool" class="scene pool" data-scene aria-labelledby="pool-title">
         <div class="inner pool-grid">
-          <figure class="reel" data-reveal>
+          <figure class="reel" data-reveal data-clip-wrap>
             <video
-              data-pool
+              data-clip
               src="/media/pool.mp4"
               poster={poster.src}
               muted
@@ -299,7 +324,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
               aria-label={`Clip of ${site.name} lining up a shot at a snooker table`}
               width="720"
               height="1280"></video>
-            <button type="button" class="reel-toggle mono" data-pool-toggle aria-pressed="false">Pause</button>
+            <button type="button" class="reel-toggle mono" data-clip-toggle aria-pressed="false">Pause</button>
           </figure>
           <div class="pool-text" data-reveal>
             <h2 id="pool-title" class="label">{pool.label}</h2>
@@ -445,10 +470,11 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       );
       sync();
 
-      // Pool clip: plays only while on screen, never with reduced motion.
-      const clip = document.querySelector<HTMLVideoElement>("[data-pool]");
-      const toggle = document.querySelector<HTMLButtonElement>("[data-pool-toggle]");
-      if (clip) {
+      // Looping clips (project demos, pool): play only while on screen, never with reduced motion.
+      document.querySelectorAll<HTMLElement>("[data-clip-wrap]").forEach((wrap) => {
+        const clip = wrap.querySelector<HTMLVideoElement>("[data-clip]");
+        const toggle = wrap.querySelector<HTMLButtonElement>("[data-clip-toggle]");
+        if (!clip) return;
         let userPaused = reduceQuery.matches;
         const label = () => {
           if (!toggle) return;
@@ -469,7 +495,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
           },
           { threshold: 0.5 },
         ).observe(clip);
-      }
+      });
 
       // Chapter progress: pick the scene filling most of the central viewport band.
       const scenes = [...document.querySelectorAll<HTMLElement>("[data-scene]")];
@@ -893,6 +919,21 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         font-size: 11.5px;
         color: var(--faint);
         margin-right: 33px;
+      }
+      .frame {
+        margin: 0;
+      }
+      .frame-screen {
+        position: relative;
+      }
+      .frame-screen video {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+        object-position: top left;
+        background: var(--sunken);
       }
       .frame :global(img) {
         width: 100%;

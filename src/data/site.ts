@@ -38,6 +38,7 @@ export type Project = {
   image?: ImageMetadata;
   imageAlt?: string;
   url?: string; // shown in the browser frame
+  video?: { src: string; poster: string; label: string }; // looping demo, replaces the image
 };
 
 export const projects: Project[] = [
@@ -56,6 +57,11 @@ export const projects: Project[] = [
     image: deviceIndex,
     imageAlt: "The Device Index homepage showing a MacBook Air price comparison across countries",
     url: "the-device-index.vercel.app",
+    video: {
+      src: "/media/device-index.mp4",
+      poster: "/media/device-index-poster.jpg",
+      label: "Demo of The Device Index: browsing featured comparisons, filtering the catalogue and opening a MacBook Pro price comparison",
+    },
   },
   {
     title: "json2ts",
@@ -73,6 +79,11 @@ export const projects: Project[] = [
     image: json2ts,
     imageAlt: "json2ts interface: JSON input on the left, generated TypeScript on the right",
     url: "json2ts.vercel.app",
+    video: {
+      src: "/media/json2ts.mp4",
+      poster: "/media/json2ts-poster.jpg",
+      label: "Demo of json2ts: typing a JSON payload and watching TypeScript interfaces generate live",
+    },
   },
 
 ];
