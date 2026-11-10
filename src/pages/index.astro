@@ -9,7 +9,7 @@ import heroPortrait from "../assets/photos/hero-portrait.jpg";
 import heroMobile from "../assets/photos/hero-mobile.jpg";
 import presenting from "../assets/photos/presenting.jpg";
 import poolPoster from "../assets/photos/pool-poster.jpg";
-import { site, links, projects, experience, capabilities, archive, personal, aiNote, pool } from "../data/site";
+import { site, links, projects, experience, capabilities, archive, personal, aiNote, pool, json2tsStats } from "../data/site";
 
 const year = new Date().getFullYear();
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -61,6 +61,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
     <title>{site.name} — {site.role}</title>
     <meta name="description" content={site.description} />
     <link rel="canonical" href={canonical} />
+    <link rel="sitemap" href="/sitemap.xml" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={site.name} />
@@ -129,7 +130,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         <a class="cue mono" href={`#${chapters[1].id}`}>Selected work <Fragment set:html={down} /></a>
       </section>
 
-      <!-- 02–04 Projects, one per screen -->
+      <!-- Projects, one per screen -->
       <div id="work">
         {
           projects.map((p, i) => (
@@ -221,7 +222,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
               <dl class="facts">
                 <div><dt class="label">Currently</dt><dd>Software Engineer at <a class="tlink" href="https://kodecreators.com/" target="_blank" rel="noopener noreferrer">Kode Creators</a></dd></div>
                 <div><dt class="label">Focus</dt><dd>Web &amp; mobile products</dd></div>
-                <div><dt class="label">Open source</dt><dd>json2ts · 61 stars</dd></div>
+                <div><dt class="label">Open source</dt><dd>json2ts · {json2tsStats.stars} stars</dd></div>
                 <div><dt class="label">Building since</dt><dd>2017</dd></div>
               </dl>
 
@@ -399,7 +400,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
 
         <div class="f-bottom">
           <span>© {year} {site.name}</span>
-          <span class="credit">Designed &amp; built by an AI agent, with a little work from me.</span>
+          <span class="credit">Designed and built with AI agents, directed and reviewed by me.</span>
           <div class="f-end">
             <div class="theme" role="group" aria-label="Colour theme">
               <button type="button" data-theme-set="system" aria-pressed="true" aria-label="System theme" title="System">
@@ -1214,16 +1215,6 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
 
       .toolkit .caps {
         margin-top: 18px;
-      }
-      .ai-note {
-        margin-top: clamp(32px, 5vw, 56px);
-        max-width: 30ch;
-        font-family: var(--serif);
-        font-style: italic;
-        font-size: clamp(24px, 3vw, 34px);
-        letter-spacing: -0.015em;
-        line-height: 1.4;
-        color: var(--muted);
       }
       @media (max-width: 1000px) and (min-width: 721px) {
         .caps {

@@ -26,6 +26,15 @@ export const links = [
   { label: "Telegram", href: "https://t.me/yc_codes", handle: "@yc_codes", note: "Direct chat" },
 ];
 
+// Live GitHub numbers, read once per build; the fallbacks are used if the API is unreachable.
+const repo: { stargazers_count?: number; forks_count?: number } | null = await fetch(
+  "https://api.github.com/repos/yc-codes/json-2-ts",
+  { headers: { "User-Agent": "portfolio-build" }, signal: AbortSignal.timeout(4000) },
+)
+  .then((r) => (r.ok ? r.json() : null))
+  .catch(() => null);
+export const json2tsStats = { stars: repo?.stargazers_count ?? 61, forks: repo?.forks_count ?? 3 };
+
 export type Project = {
   title: string;
   year: string;
@@ -42,6 +51,25 @@ export type Project = {
 };
 
 export const projects: Project[] = [
+  {
+    title: "Peoples Theatre Laboratory",
+    year: "2026",
+    href: "https://peoplestheatrelaboratory.com",
+    kind: "Website & CMS",
+    summary:
+      "The home of a Vadodara theatre collective: its gatherings, and the words of every song sung at them, in Hindi and Gujarati. Staff publish from a custom admin, and the live pages re-render moments later.",
+    stack: ["Astro", "Payload CMS", "Next.js", "Postgres"],
+    facts: [
+      { label: "Library", value: "45 songs from 19 voices" },
+      { label: "Status", value: "Live" },
+    ],
+    url: "peoplestheatrelaboratory.com",
+    video: {
+      src: "/media/ptl.mp4",
+      poster: "/media/ptl-poster.jpg",
+      label: "Demo of the Peoples Theatre Laboratory site: the video homepage and last gathering, searching the songbook, and reading a song's lyrics in Hindi",
+    },
+  },
   {
     title: "The Device Index",
     year: "2026",
@@ -73,7 +101,7 @@ export const projects: Project[] = [
       "A developer tool that turns any JSON payload into typed TypeScript interfaces instantly, entirely in the browser. Built to remove a repetitive step from everyday API work.",
     stack: ["TypeScript", "Next.js"],
     facts: [
-      { label: "GitHub", value: "61 stars · 3 forks" },
+      { label: "GitHub", value: `${json2tsStats.stars} stars · ${json2tsStats.forks} forks` },
       { label: "Status", value: "Maintained" },
     ],
     image: json2ts,
@@ -85,7 +113,6 @@ export const projects: Project[] = [
       label: "Demo of json2ts: typing a JSON payload and watching TypeScript interfaces generate live",
     },
   },
-
 ];
 
 export const experience = [
