@@ -44,6 +44,7 @@ export type Project = {
   summary: string;
   stack: string[];
   facts: { label: string; value: string }[];
+  buildNote: { problem: string; approach: string; consideration: string };
   image?: ImageMetadata;
   imageAlt?: string;
   url?: string; // shown in the browser frame
@@ -53,6 +54,11 @@ export type Project = {
 export const projects: Project[] = [
   {
     title: "Peoples Theatre Laboratory",
+    buildNote: {
+      problem: "A songbook needs to serve readers in Hindi and Gujarati while remaining easy for the collective to publish.",
+      approach: "A custom admin handles publishing; the public pages re-render moments after content changes. The reading experience and editing workflow have separate jobs.",
+      consideration: "Publishing is not instantaneous: there is a short interval before the updated page is ready.",
+    },
     year: "2026",
     href: "https://peoplestheatrelaboratory.com",
     kind: "Website & CMS",
@@ -72,6 +78,11 @@ export const projects: Project[] = [
   },
   {
     title: "The Device Index",
+    buildNote: {
+      problem: "A cheaper listing is only useful if it represents the same device configuration.",
+      approach: "The index normalises configurations across regions, then converts prices into the buyer’s currency for comparison.",
+      consideration: "A converted listing price is a starting point for a purchase decision; import costs, local taxes and warranty terms still need checking.",
+    },
     year: "2026",
     href: "https://the-device-index.vercel.app",
     kind: "Product",
@@ -93,6 +104,11 @@ export const projects: Project[] = [
   },
   {
     title: "json2ts",
+    buildNote: {
+      problem: "Writing TypeScript interfaces by hand repeats information already present in an API response.",
+      approach: "The app uses json-to-ts to infer interfaces from JSON, entirely in the browser. The playground here uses the same converter.",
+      consideration: "An example payload cannot describe every possible response. Review optional fields and nullable values against the API contract.",
+    },
     year: "2021",
     href: "https://json2ts.vercel.app",
     source: "https://github.com/yc-codes/json-2-ts",

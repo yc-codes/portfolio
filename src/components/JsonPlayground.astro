@@ -1,0 +1,90 @@
+<details class="playground" data-playground>
+  <summary>Try json2ts <span>Live in your browser ↗</span></summary>
+  <div class="play-body">
+    <p class="hint">Change the JSON. See the types. Nothing is uploaded.</p>
+    <label class="preset">Example
+      <select data-preset><option value="profile">Profile</option><option value="cart">Shopping cart</option><option value="nested">Nested objects</option></select>
+    </label>
+    <div class="view-switch" role="group" aria-label="Editor view">
+      <button type="button" data-view="json" aria-pressed="true">JSON</button>
+      <button type="button" data-view="typescript" aria-pressed="false">TypeScript</button>
+    </div>
+    <div class="editors" data-active-view="json">
+      <div class="input-pane"><label for="json-input">JSON input</label><textarea id="json-input" spellcheck="false" maxlength="12000" aria-describedby="json-status" wrap="off">{`{\n  "name": "Yash",\n  "builds": ["web", "mobile"],\n  "openSource": true\n}`}</textarea></div>
+      <div class="output-pane"><label for="ts-output">TypeScript output</label><textarea id="ts-output" readonly spellcheck="false" wrap="off" aria-label="Generated TypeScript"></textarea></div>
+    </div>
+    <p id="json-status" class="hint" role="status">Open the playground to load the converter.</p>
+    <a href="https://json2ts.vercel.app" target="_blank" rel="noopener noreferrer">Open the full tool ↗</a>
+    <noscript><p>The live playground needs JavaScript. You can still watch the demo above.</p></noscript>
+  </div>
+</details>
+
+<script>
+  const panel = document.querySelector<HTMLDetailsElement>('[data-playground]')!;
+  const input = panel.querySelector<HTMLTextAreaElement>('#json-input')!;
+  const output = panel.querySelector<HTMLTextAreaElement>('#ts-output')!;
+  const status = panel.querySelector<HTMLElement>('#json-status')!;
+  let convert: typeof import('json-to-ts').default | undefined;
+  let loading = false;
+  const examples = {
+    profile: { name: 'Yash', builds: ['web', 'mobile'], openSource: true },
+    cart: { items: [{ name: 'Notebook', price: 250, quantity: 2 }], paid: false },
+    nested: { project: { name: 'json2ts', repository: { public: true, language: 'TypeScript' } } },
+  };
+  const render = () => {
+    if (!convert) return;
+    try {
+      const value = JSON.parse(input.value);
+      if (value === null || typeof value !== 'object') throw new Error('Use a JSON object or an array of objects.');
+      if (Array.isArray(value) && (!value.length || value.some(item => item === null || Array.isArray(item) || typeof item !== 'object'))) throw new Error('Use a non-empty array of objects.');
+      output.value = convert(value).join('\n\n');
+      input.removeAttribute('aria-invalid');
+      status.textContent = 'Types generated locally. A sample describes its values, not every possible API response.';
+    } catch (error) {
+      output.value = '';
+      input.setAttribute('aria-invalid', 'true');
+      status.textContent = error instanceof SyntaxError ? 'Invalid JSON. Check quotes, commas and brackets.' : error instanceof Error ? error.message : 'Unable to convert this sample.';
+    }
+  };
+  panel.addEventListener('toggle', async () => {
+    if (!panel.open || convert || loading) return;
+    loading = true;
+    status.textContent = 'Loading converter…';
+    try { convert = (await import('json-to-ts')).default; render(); }
+    catch { status.textContent = 'Could not load the converter. Close and reopen to retry, or use the full tool.'; }
+    finally { loading = false; }
+  });
+  let timer: ReturnType<typeof setTimeout>;
+  input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(render, 200); });
+  panel.querySelector<HTMLSelectElement>('[data-preset]')!.addEventListener('change', (event) => {
+    const key = (event.target as HTMLSelectElement).value as keyof typeof examples;
+    input.value = JSON.stringify(examples[key], null, 2); render();
+  });
+  panel.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(button => button.addEventListener('click', () => {
+    panel.querySelector<HTMLElement>('.editors')!.dataset.activeView = button.dataset.view;
+    panel.querySelectorAll('[data-view]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  }));
+</script>
+
+<style>
+  .playground { margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+  summary { padding: 14px 16px; cursor: pointer; font-size: 14px; font-weight: 600; }
+  summary span { float: right; font-size: 11px; color: var(--muted); font-weight: 400; }
+  .play-body { padding: 0 16px 16px; }
+  .hint { color: var(--muted); font-size: 12px; margin: 8px 0 12px; }
+  .preset { display: flex; align-items: center; gap: 12px; font-size: 12px; margin: 12px 0; }
+  select, button { background: var(--bg); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 6px; padding: 8px; font: inherit; }
+  .editors { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .editors label { display: block; font: 11px var(--mono); margin-bottom: 8px; color: var(--muted); }
+  textarea { display: block; width: 100%; min-height: 220px; resize: vertical; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--bg); color: var(--ink); padding: 12px; font: 12px/1.7 var(--mono); tab-size: 2; }
+  textarea[aria-invalid] { border-color: var(--ink); }
+  a { font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+  .view-switch { display: none; }
+  @media (max-width: 600px) {
+    summary span { display: none; }
+    .view-switch { display: flex; gap: 8px; margin-bottom: 12px; }
+    button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+    .editors { grid-template-columns: minmax(0, 1fr); }
+    .editors[data-active-view="json"] .output-pane, .editors[data-active-view="typescript"] .input-pane { display: none; }
+  }
+</style>

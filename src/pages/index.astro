@@ -1,5 +1,7 @@
 ---
 import { Image, getImage } from "astro:assets";
+import JsonPlayground from "../components/JsonPlayground.astro";
+import ColourStudy from "../components/ColourStudy.astro";
 import PalaceSilhouette from "../components/PalaceSilhouette.astro";
 import "../styles/global.css";
 import mountains from "../assets/footer-mountains.jpg";
@@ -99,7 +101,13 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
           ))
         }
       </ol>
-      <span class="story-count mono" aria-hidden="true"><span data-chapter-index>01</span> / {total}<span class="story-name" data-chapter-label>{chapters[0].name}</span></span>
+      <details class="chapter-picker" data-chapter-picker>
+        <summary class="story-count mono" aria-label="Browse chapters"><span data-chapter-index>01</span> / {total}<span class="story-name" data-chapter-label>{chapters[0].name}</span><span aria-hidden="true"> ▾</span></summary>
+        <div class="chapter-list">
+          <p class="label">Contents</p>
+          {chapters.map((chapter, i) => <a href={`#${chapter.id}`} data-contents-link><span class="mono">{pad(i + 1)}</span>{chapter.name}</a>)}
+        </div>
+      </details>
     </nav>
 
     <main>
@@ -159,6 +167,14 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
                       <dd>{p.stack.join(", ")}</dd>
                     </div>
                   </dl>
+                  <details class="build-note">
+                    <summary>Behind the build</summary>
+                    <dl>
+                      <dt>The problem</dt><dd>{p.buildNote.problem}</dd>
+                      <dt>The approach</dt><dd>{p.buildNote.approach}</dd>
+                      <dt>The trade-off</dt><dd>{p.buildNote.consideration}</dd>
+                    </dl>
+                  </details>
                   <div class="p-links">
                     <a class="tlink" href={p.href} target="_blank" rel="noopener noreferrer">
                       {p.source ? "Visit site" : "View project"}
@@ -193,6 +209,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
                         <button type="button" class="reel-toggle mono" data-clip-toggle aria-pressed="false">Pause</button>
                       </div>
                     </figure>
+                    {p.title === "json2ts" && <JsonPlayground />}
                   </div>
                 ) : (
                 <a class="p-media" href={p.href} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true" data-reveal>
@@ -290,6 +307,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
               ))
             }
           </ul>
+          <ColourStudy />
         </div>
       </section>
 
@@ -305,7 +323,12 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
           </figure>
           <div class="outside-text" data-reveal>
             <h2 id="outside-title" class="label">{personal.label}</h2>
-            <p class="personal">{personal.text}</p>
+            <div class="ride-postcard">
+              <p class="mono postcard-title">A little further from the screen</p>
+              <p class="personal">{personal.text}</p>
+              <dl class="ride-details"><div><dt>The ride</dt><dd>Honda CB350C</dd></div><div><dt>The view</dt><dd>Mountains, water, the last light</dd></div></dl>
+              <p class="postcard-signature">See you down the road. <span>— Yash</span></p>
+            </div>
           </div>
         </div>
       </section>
@@ -422,6 +445,21 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
     <script>
       const reduceQuery = matchMedia("(prefers-reduced-motion: reduce)");
 
+      // Native contents disclosure: Escape/outside click dismiss; links move focus to the destination.
+      const picker = document.querySelector<HTMLDetailsElement>('[data-chapter-picker]')!;
+      const pickerTrigger = picker.querySelector('summary')!;
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && picker.open) { picker.open = false; pickerTrigger.focus(); }
+      });
+      document.addEventListener('click', (event) => {
+        if (event.target instanceof Node && !picker.contains(event.target)) picker.open = false;
+      });
+      picker.querySelectorAll<HTMLAnchorElement>('[data-contents-link]').forEach(link => link.addEventListener('click', () => {
+        picker.open = false;
+        const destination = document.getElementById(link.hash.slice(1));
+        if (destination) { destination.setAttribute('tabindex', '-1'); destination.focus({ preventScroll: true }); }
+      }));
+
       // Clock
       const tz = "Asia/Kolkata";
       const fmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz });
@@ -510,6 +548,10 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         current = i;
         indexEl.textContent = String(i + 1).padStart(2, "0");
         if (nameEl) nameEl.textContent = linksEls[i]?.dataset.chapterName ?? "";
+        picker.querySelectorAll('[data-contents-link]').forEach((link, n) => {
+          if (n === i) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
         linksEls.forEach((a, n) => {
           a.classList.toggle("done", n < i);
           a.classList.toggle("active", n === i);
@@ -661,6 +703,31 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
           display: none;
         }
       }
+
+      .chapter-picker { flex-shrink: 0; }
+      .chapter-picker summary { cursor: pointer; list-style: none; padding: 10px 8px; }
+      .chapter-picker summary::-webkit-details-marker { display: none; }
+      .chapter-list { position: absolute; top: calc(100% + 8px); left: 0; right: 0; padding: 20px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); box-shadow: 0 16px 40px rgb(0 0 0 / .12); max-height: calc(100svh - 100px); overflow-y: auto; overscroll-behavior: contain; }
+      .chapter-list .label { margin-bottom: 12px; }
+      .chapter-list a { display: flex; gap: 16px; padding: 10px 8px; font-size: 14px; border-radius: 6px; }
+      .chapter-list a span { color: var(--muted); font-size: 12px; }
+      .chapter-list a:hover, .chapter-list a[aria-current] { background: var(--sunken); }
+      .build-note { margin-top: 20px; border-bottom: 1px solid var(--line); font-size: 14px; }
+      .build-note summary { padding: 10px 0; cursor: pointer; font-weight: 500; }
+      .build-note dl { margin: 0; padding: 8px 0 16px; }
+      .build-note dt { font: 11px var(--mono); margin: 12px 0 4px; color: var(--ink); }
+      .build-note dd { margin: 0; color: var(--muted); line-height: 1.6; }
+      .ride-postcard { margin-top: 20px; padding: clamp(20px, 3vw, 32px); border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface); }
+      .postcard-title { font-size: 10px; color: var(--muted); }
+      .ride-postcard .personal { font-size: clamp(23px, 2.5vw, 30px); }
+      .ride-details { margin: 24px 0; border-top: 1px solid var(--line); font-size: 12px; }
+      .ride-details div { display: grid; grid-template-columns: 70px 1fr; gap: 12px; padding-top: 12px; }
+      .ride-details dt { color: var(--muted); }
+      .ride-details dd { margin: 0; }
+      .postcard-signature { font-family: var(--serif); font-style: italic; font-size: 18px; }
+      .postcard-signature span { display: block; margin-top: 6px; color: var(--muted); }
+      /* Expanded content should remain readable without mandatory paging. */
+      :global(html:has(details[open])) { scroll-snap-type: y proximity; }
 
       /* ---------- Scenes ---------- */
       .scene {

@@ -1,0 +1,44 @@
+<details class="colour-study">
+  <summary>Try a colour study <span>From the archive</span></summary>
+  <div class="study-body">
+    <p>A small web experiment inspired by Rainbow and Color Picker. Move the hue to find a palette.</p>
+    <label for="palette-hue">Base hue <output id="hue-value" for="palette-hue">220°</output></label>
+    <input id="palette-hue" type="range" min="0" max="359" value="220" />
+    <div class="swatches" aria-label="Generated palette">
+      {[0, 1, 2, 3, 4].map((i) => <div class="swatch"><span data-colour style={`background: hsl(${220 + i * 18} 65% ${25 + i * 13}%)`}></span><code data-colour-label>{`hsl(${220 + i * 18} 65% ${25 + i * 13}%)`}</code></div>)}
+    </div>
+    <button type="button" data-copy-palette>Copy CSS colours</button>
+    <span class="copy-status" role="status" data-copy-status></span>
+    <noscript><p>Enable JavaScript to adjust and copy the palette.</p></noscript>
+  </div>
+</details>
+<script>
+  const hue = document.querySelector<HTMLInputElement>('#palette-hue')!;
+  const values = () => Array.from({ length: 5 }, (_, i) => `hsl(${(Number(hue.value) + i * 18) % 360} 65% ${25 + i * 13}%)`);
+  const status = document.querySelector<HTMLElement>('[data-copy-status]')!;
+  hue.addEventListener('input', () => {
+    document.querySelector('#hue-value')!.textContent = `${hue.value}°`;
+    document.querySelectorAll<HTMLElement>('[data-colour]').forEach((el, i) => el.style.background = values()[i]);
+    document.querySelectorAll('[data-colour-label]').forEach((el, i) => el.textContent = values()[i]);
+    status.textContent = '';
+  });
+  document.querySelector('[data-copy-palette]')!.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(values().map((value, i) => `--colour-${i + 1}: ${value};`).join('\n')); status.textContent = 'Copied CSS colours.'; }
+    catch { status.textContent = 'Copy unavailable. Select the colour values below each swatch.'; }
+  });
+</script>
+<style>
+  .colour-study { margin-top: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  summary { padding: 16px 20px; cursor: pointer; font-size: 14px; }
+  summary span { float: right; color: var(--muted); font-size: 12px; }
+  .study-body { padding: 0 20px 20px; }
+  p { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+  label { display: flex; justify-content: space-between; font-size: 13px; }
+  input { width: 100%; accent-color: var(--accent); margin: 12px 0 20px; min-height: 28px; }
+  .swatches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  [data-colour] { display: block; height: 84px; border-radius: 6px; }
+  code { display: block; font: 10px/1.5 var(--mono); padding: 8px 0; overflow-wrap: anywhere; }
+  button { margin-top: 12px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); border-radius: 6px; padding: 10px 14px; font: inherit; font-size: 12px; cursor: pointer; }
+  .copy-status { margin-left: 12px; font-size: 12px; }
+  @media (max-width: 480px) { summary span { display: none; } .study-body { padding: 0 12px 16px; } .swatches { gap: 5px; } }
+</style>
