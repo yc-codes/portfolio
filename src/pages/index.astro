@@ -112,18 +112,18 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
 
     <main>
       <!-- 01 Intro -->
-      <section id="top" class="scene intro" data-scene>
+      <section id="top" class="scene intro" data-scene aria-labelledby="intro-title">
         <div class="inner hero-grid">
           <div class="hero-text">
           <div class="id">
             <p class="id-name">{site.name}</p>
             <p class="id-role">{site.role} · {site.location}</p>
           </div>
-          <h1 data-reveal set:html={site.headline} />
+          <h1 id="intro-title" data-reveal set:html={site.headline} />
           <p class="sub" data-reveal>{site.subhead}</p>
           <div class="actions" data-reveal>
-            <a class="btn primary" href={site.primaryContact.href} target="_blank" rel="noopener noreferrer">{site.primaryContact.label}<Fragment set:html={arrow} /></a>
-            <a class="btn" href={`mailto:${site.email}`}>Email me</a>
+            <a class="btn primary" href="#work">Explore my work<Fragment set:html={down} /></a>
+            <a class="btn" href={`mailto:${site.email}`}>Let’s talk<Fragment set:html={arrow} /></a>
             <a class="btn" href="https://github.com/yc-codes" target="_blank" rel="noopener noreferrer">GitHub<Fragment set:html={arrow} /></a>
           </div>
           </div>
@@ -131,9 +131,16 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
             <picture>
               <source media="(max-width: 900px)" srcset={heroWide.srcSet.attribute} sizes="100vw" type="image/webp" />
               <source srcset={heroTall.srcSet.attribute} sizes="400px" type="image/webp" />
-              <img src={heroTall.src} alt={`${site.name} smiling in a garden, wearing sunglasses and a striped shirt`} width="1600" height="2000" fetchpriority="high" decoding="async" />
+              <img src={heroTall.src} alt={`${site.name} in a garden, wearing sunglasses`} width="1600" height="2000" fetchpriority="high" decoding="async" />
             </picture>
           </figure>
+        </div>
+        <div class="inner hero-proof" data-reveal>
+          <dl>
+            <div><dt>Building since</dt><dd>2017</dd></div>
+            <div><dt>Currently at</dt><dd><a href="https://kodecreators.com/" target="_blank" rel="noopener noreferrer">Kode Creators<Fragment set:html={arrow} /></a></dd></div>
+            <div><dt>Open source</dt><dd><a href="https://github.com/yc-codes/json-2-ts" target="_blank" rel="noopener noreferrer">json2ts <span class="proof-stars">· {json2tsStats.stars} stars</span><Fragment set:html={arrow} /></a></dd></div>
+          </dl>
         </div>
         <a class="cue mono" href={`#${chapters[1].id}`}>Selected work <Fragment set:html={down} /></a>
       </section>
@@ -781,7 +788,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
       }
       .id-name {
         font-weight: 600;
-        font-size: 16px;
+        font-size: 18px;
         letter-spacing: -0.01em;
       }
       .id-role {
@@ -789,21 +796,21 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         color: var(--muted);
       }
       h1 {
-        margin-top: clamp(32px, 5vw, 56px);
-        max-width: 15ch;
+        margin-top: clamp(24px, 3vw, 36px);
+        max-width: 16ch;
         font-family: var(--serif);
-        font-size: clamp(46px, 6.6vw, 86px);
+        font-size: clamp(46px, 6.2vw, 80px);
         line-height: 1.02;
         font-weight: 400;
         letter-spacing: -0.025em;
       }
       h1 :global(em) {
         font-style: italic;
-        color: var(--muted);
+        color: var(--accent);
       }
       .sub {
         margin-top: 24px;
-        max-width: 580px;
+        max-width: 47ch;
         font-size: clamp(17px, 1.6vw, 19px);
         line-height: 1.6;
         color: var(--muted);
@@ -843,7 +850,7 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
 
       .hero-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.85fr);
         gap: clamp(32px, 5vw, 72px);
         align-items: center;
       }
@@ -857,23 +864,54 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         max-height: min(68svh, 520px);
         aspect-ratio: 4 / 5;
         object-fit: cover;
-        border-radius: 32px;
-        box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 30px 60px -32px rgb(0 0 0 / 0.35);
+        border-radius: 8px;
       }
+      .hero-proof {
+        margin-top: clamp(32px, 5vw, 56px);
+      }
+      .hero-proof dl {
+        display: grid;
+        grid-template-columns: 0.75fr 1fr 1fr;
+        gap: 24px;
+        margin: 0;
+        padding-top: 20px;
+        border-top: 1px solid var(--line-strong);
+      }
+      .hero-proof dt {
+        font: 11px/1.5 var(--mono);
+        color: var(--muted);
+      }
+      .hero-proof dd {
+        margin: 6px 0 0;
+        font-size: 16px;
+        font-weight: 500;
+      }
+      .hero-proof a {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        min-height: 40px;
+        margin-block: -7px;
+      }
+      .hero-proof a:hover { color: var(--accent); }
+      .hero-proof :global(svg) { width: 14px; height: 14px; }
+      .proof-stars { color: var(--muted); font-weight: 400; }
+      .hero-text { min-width: 0; }
+      .intro .actions .primary :global(svg) { transform: none; }
       @media (max-width: 900px) {
         .hero-grid {
           grid-template-columns: 1fr;
           gap: 20px;
         }
         .hero-photo {
-          order: -1;
           justify-self: stretch;
         }
         .hero-photo :global(img) {
-          aspect-ratio: 4 / 3;
-          max-height: 34svh;
-          object-position: 50% 20%;
-          border-radius: 36px;
+          aspect-ratio: 2 / 1;
+          max-height: 280px;
+          object-position: 50% 30%;
+          border-radius: 8px;
         }
         h1 {
           margin-top: 20px;
@@ -884,6 +922,14 @@ const down = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
         .actions {
           margin-top: 20px;
         }
+      }
+
+      @media (max-width: 540px) {
+        .hero-proof dl { grid-template-columns: 1fr 1fr; gap: 20px 16px; }
+        .hero-proof dl > div:last-child { grid-column: 1 / -1; }
+        .hero-proof dd { font-size: 15px; }
+        .intro .actions { gap: 8px; }
+        .intro .btn { padding-inline: 14px; }
       }
 
       /* ---------- Projects ---------- */

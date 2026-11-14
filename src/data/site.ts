@@ -9,9 +9,9 @@ export const site = {
   timezone: "Asia/Kolkata",
   email: "yash@kodecreators.com",
   handle: "yc_codes",
-  headline: "I build software for people with <em>better things</em> to do.",
+  headline: "I turn ideas into <em>shipped products.</em>",
   subhead:
-    "I work across the stack with TypeScript, React and Flutter, and care about the details that make software feel considered: performance, clarity and craft.",
+    "I’m Yash, a software engineer building for web and mobile. From interfaces to APIs, I bring the pieces together with TypeScript, React and Flutter.",
   description:
     "Yash Chauhan is a software engineer in Vadodara, India, building products for the web and mobile with TypeScript, React, Next.js and Flutter.",
   primaryContact: { label: "DM me on Instagram", href: "https://www.instagram.com/yc_codes" },
