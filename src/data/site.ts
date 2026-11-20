@@ -7,7 +7,7 @@ export const site = {
   role: "Software Engineer",
   location: "Vadodara, India",
   timezone: "Asia/Kolkata",
-  email: "yash@kodecreators.com",
+  email: "yashloop@proton.me",
   handle: "yc_codes",
   headline: "I turn ideas into <em>shipped products.</em>",
   subhead:
@@ -18,7 +18,7 @@ export const site = {
 };
 
 export const links = [
-  { label: "Email", href: "mailto:yash@kodecreators.com", handle: "yash@kodecreators.com", note: "Work and project enquiries" },
+  { label: "Email", href: `mailto:${site.email}`, handle: site.email, note: "Work and project enquiries" },
   { label: "Instagram", href: "https://www.instagram.com/yc_codes", handle: "@yc_codes", note: "Fastest way to reach me" },
   { label: "X", href: "https://x.com/yc_codes", handle: "@yc_codes", note: "Posts and DMs" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/yc9274", handle: "in/yc9274", note: "Work history" },
