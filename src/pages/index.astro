@@ -25,7 +25,8 @@ const socials = Object.entries(socialIcons).map(([label, icon]) => ({
   icon, ...links.find(link => link.label === label)!
 }));
 const canonical = new URL("/", Astro.site).href;
-const ogImage = new URL("/og.png", Astro.site).href;
+const ogImage = new URL("/og.png?v=coffee", Astro.site).href;
+const ogImageAlt = `Portrait of ${site.name}. ${site.tagline} ${site.jokes[0]}`;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -60,9 +61,10 @@ const jsonLd = {
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${site.name}, ${site.role} in ${site.location}`} />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
     <meta name="twitter:creator" content={`@${site.handle}`} />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
