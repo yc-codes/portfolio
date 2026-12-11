@@ -1,0 +1,156 @@
+---
+import Icon from "./Icon.astro";
+interface Props { src: string; poster: string; label: string; title?: string; vertical?: boolean }
+const { src, poster, label, title = "Project", vertical = false } = Astro.props;
+---
+<div class="clip">
+  <video src={src} poster={poster} muted loop playsinline controls preload="none" aria-label={label}
+    width={vertical ? 720 : 1280} height={vertical ? 1280 : 800}></video>
+  <button class="toggle" type="button" hidden aria-label="Play video">
+    <span><Icon name="play" size={14}/></span>
+    <span><Icon name="pause" size={14}/></span>
+  </button>
+  {!vertical && (
+    <>
+      <button class="expand" type="button" hidden aria-haspopup="dialog" aria-label={`Enlarge ${title} demo`}>
+        <span>
+          <svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/>
+          </svg>
+        </span>
+      </button>
+      <dialog data-clip-viewer aria-label={`${title} demo`}>
+        <div class="viewer-heading">
+          <span>{title}</span>
+          <button class="close" type="button" aria-label="Close demo"><Icon name="close" size={20}/></button>
+        </div>
+      </dialog>
+    </>
+  )}
+</div>
+
+<script>
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const previews: Array<() => void> = [];
+  let activeViewer: HTMLDialogElement | null = null;
+
+  document.querySelectorAll<HTMLElement>(".clip").forEach(wrap => {
+    const clip = wrap.querySelector("video")!;
+    const toggle = wrap.querySelector<HTMLButtonElement>(".toggle")!;
+    const viewer = wrap.querySelector("dialog");
+    const expand = wrap.querySelector<HTMLButtonElement>(".expand");
+    let paused = motion.matches;
+    let visible = false;
+    clip.controls = false;
+    toggle.hidden = false;
+
+    const update = () => {
+      toggle.dataset.playing = String(!clip.paused);
+      toggle.setAttribute("aria-label", clip.paused ? "Play video" : "Pause video");
+    };
+    const play = () => clip.play().catch(update);
+    const syncPreview = () => {
+      if (viewer?.open) return;
+      if (activeViewer || paused || !visible) clip.pause();
+      else play();
+    };
+    previews.push(syncPreview);
+    clip.addEventListener("play", update);
+    clip.addEventListener("pause", update);
+    update();
+    toggle.addEventListener("click", () => {
+      paused = !clip.paused;
+      if (paused) clip.pause();
+      else play();
+    });
+
+    if (viewer && expand && typeof viewer.showModal === "function") {
+      expand.hidden = false;
+      expand.addEventListener("click", () => {
+        const playing = !clip.paused;
+        activeViewer = viewer;
+        // Reuse the buffered video so opening and closing preserve the playhead.
+        viewer.append(clip);
+        clip.controls = true;
+        viewer.showModal();
+        previews.forEach(sync => sync());
+        if (playing) play();
+      });
+      viewer.querySelector(".close")!.addEventListener("click", () => viewer.close());
+      viewer.addEventListener("click", event => {
+        if (event.target === viewer) viewer.close();
+      });
+      viewer.addEventListener("close", () => {
+        paused = clip.paused || motion.matches;
+        clip.controls = false;
+        wrap.prepend(clip);
+        activeViewer = null;
+        previews.forEach(sync => sync());
+        expand.focus({ preventScroll: true });
+      });
+    }
+
+    motion.addEventListener("change", () => {
+      if (motion.matches) { paused = true; clip.pause(); }
+    });
+    new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) visible = false;
+      else if (entry.intersectionRatio >= .4) visible = true;
+      syncPreview();
+    }, { threshold: [0, .4] }).observe(wrap);
+  });
+</script>
+
+<style>
+  .clip { position: relative; height: 100%; }
+  .clip > video { width: 100%; height: 100%; object-fit: cover; }
+  .toggle:not([hidden]), .expand span {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    right: 12px;
+    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    color: white;
+    background: rgb(20 20 20 / .72);
+    border: 1px solid #fff5;
+  }
+  .toggle { bottom: 12px; z-index: 1; }
+  .toggle:hover, .expand:hover span { background: #171714; }
+  .toggle[data-playing=true] span:first-child, .toggle[data-playing=false] span:last-child { display: none; }
+  .expand { position: absolute; inset: 0; cursor: zoom-in; }
+  .expand:focus-visible { outline-offset: -4px; }
+  .expand span { top: 12px; transition: opacity .18s; }
+  @media (hover: hover) {
+    .expand:not(:hover, :focus-visible) span { opacity: 0; }
+  }
+
+  :global(html:has([data-clip-viewer][open])) { overflow: hidden; }
+  dialog {
+    margin: auto;
+    padding: 0;
+    width: min(1280px, 100vw - 24px, 160dvh - 128px);
+    max-width: none;
+    max-height: calc(100dvh - 24px);
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  dialog::backdrop { background: rgb(8 8 7 / .9); }
+  .viewer-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 6px 4px 18px;
+    font-size: 16px;
+    font-weight: 550;
+  }
+  .close { width: 44px; height: 44px; display: grid; place-items: center; flex-shrink: 0; border-radius: 50%; }
+  .close:hover { background: var(--sunken); color: var(--accent); }
+  .close:focus-visible { outline-offset: -4px; }
+  dialog video { width: 100%; aspect-ratio: 16 / 10; object-fit: contain; background: black; }
+</style>

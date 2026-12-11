@@ -1,0 +1,95 @@
+---
+import { Image } from "astro:assets";
+import alpine from "../assets/kept/alpine.webp";
+import coast from "../assets/kept/coast.webp";
+import desert from "../assets/kept/desert.webp";
+import reminder from "../assets/kept/note.webp";
+
+const captures = [
+  { image: alpine, title: "Alpine morning", note: "Light across the ridge." },
+  { image: reminder, title: "Studio notes", note: "Save now, find later." },
+  { image: coast, title: "Coastal walk", note: "Last light on the beach." },
+  { image: desert, title: "Desert studies", note: "Red sandstone, blue sky." },
+];
+---
+<div data-kept-demo>
+  <div class="search">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
+    </svg>
+    <input type="search" aria-label="Search sample captures" placeholder="Try “ridge” or “light”" autocomplete="off" />
+    <button hidden type="button">Clear</button>
+  </div>
+  <p role="status">{captures.length} sample captures</p>
+  <ul>
+    {captures.map(({ image, title, note }) => (
+      <li>
+        <Image class:list={[{ reminder: image === reminder }]} src={image} alt="" widths={[240, 500]} sizes="(max-width: 530px) 40vw, 250px" loading="lazy" />
+        <strong>{title}</strong> {note}
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  const library = document.querySelector<HTMLElement>('[data-kept-demo]')!;
+  const input = library.querySelector('input')!;
+  const status = library.querySelector('[role=status]')!;
+  const clear = library.querySelector('button')!;
+  const captures = library.querySelectorAll('li');
+
+  function filter() {
+    const query = input.value.trim().toLowerCase();
+    clear.hidden = !input.value;
+    let count = 0;
+    for (const capture of captures) {
+      capture.hidden = !capture.textContent?.toLowerCase().includes(query);
+      if (!capture.hidden) count++;
+    }
+    status.textContent = !query ? `${count} sample captures`
+      : count ? `${count} of ${captures.length} sample captures`
+      : 'No matches. Try “beach” or “sky”.';
+  }
+
+  input.addEventListener('input', filter);
+  clear.addEventListener('click', () => {
+    input.value = '';
+    filter();
+    input.focus();
+  });
+  filter();
+</script>
+
+<style>
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding-left: 12px;
+    color: var(--muted);
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--bg);
+  }
+  .search:focus-within { border-color: var(--accent); }
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    font: 400 16px var(--sans);
+    background: transparent;
+    border: 0;
+    color: var(--ink);
+    outline: 0;
+  }
+  input::-webkit-search-cancel-button { display: none; }
+  input::placeholder { color: var(--faint); font-size: 14px; }
+  button { color: var(--accent); font-size: 14px; min-height: 42px; padding-inline: 10px; }
+  button:focus-visible { outline-offset: -4px; }
+  p { color: var(--faint); font: 400 12px/1.5 var(--mono); margin-block: 10px; }
+  ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
+  li { color: var(--muted); font-size: 13px; line-height: 1.35; text-wrap: pretty; }
+  img { width: 100%; aspect-ratio: 2.2; object-fit: cover; border-radius: 7px; margin-bottom: 6px; }
+  .reminder { object-fit: contain; background: #403b2b; }
+  strong { display: block; color: var(--ink); font-size: 15px; font-weight: 550; }
+</style>

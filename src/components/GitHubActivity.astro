@@ -1,0 +1,105 @@
+---
+import { days, repos } from "../data/githubActivity";
+import Icon from "./Icon.astro";
+
+const total = days.reduce((sum, day) => sum + day.count, 0);
+const peak = Math.max(...days.map(day => day.count));
+const format = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const start = format.format(Date.parse(days[0].date));
+const end = format.format(Date.parse(days[days.length - 1].date));
+const plural = (n: number) => n === 1 ? "commit" : "commits";
+const captions = days.map(({ date, count }) => `${format.format(Date.parse(date))} · ${count} ${plural(count)}`);
+---
+{total > 0 && (
+  <figure class="activity" data-activity>
+    <figcaption>
+      <h3 class="label">GitHub activity</h3>
+      <p class="total">{total} {plural(total)}</p>
+      <p class="scope">
+        Across <a class="tlink" href={`https://github.com/yc-codes/${repos[0]}/commits`} target="_blank" rel="noopener noreferrer">Kept</a>{" and "}
+        <a class="tlink" href={`https://github.com/yc-codes/${repos[1]}/commits`} target="_blank" rel="noopener noreferrer">Dhatu</a>
+        <Icon name="arrow" size={14}/>
+      </p>
+    </figcaption>
+    <div class="chart">
+      <div class="plot">
+        {days.map(({ count }, i) => (
+          <span class:list={{ empty: count === 0 }} title={captions[i]} aria-hidden="true" style={`--height: ${100 * count / peak}%`} />
+        ))}
+        <input hidden type="range" min="0" max={days.length - 1} value={days.length - 1}
+          aria-label="Explore daily GitHub commits" aria-valuetext={captions[days.length - 1]} />
+      </div>
+      <div class="dates mono" aria-hidden="true">
+        <span>{start}</span><span>{end}</span>
+      </div>
+      <span class="readout mono" aria-hidden="true"></span>
+      <span class="sr-only">Daily commits from {start} to {end}, UTC. The busiest day had {peak} commits.</span>
+    </div>
+  </figure>
+)}
+
+<script>
+  const chart = document.querySelector("[data-activity]");
+  if (chart) {
+    const days = chart.querySelectorAll<HTMLElement>(".plot span");
+    const slider = chart.querySelector("input")!;
+    const readout = chart.querySelector(".readout")!;
+    slider.hidden = false;
+    const select = (index: number) => {
+      chart.querySelector(".selected")?.classList.remove("selected");
+      const day = days[index];
+      day.classList.add("selected");
+      slider.value = String(index);
+      slider.setAttribute("aria-valuetext", day.title);
+      readout.textContent = day.title;
+    };
+    select(slider.valueAsNumber);
+    slider.addEventListener("input", () => select(slider.valueAsNumber));
+    slider.addEventListener("focus", () => select(slider.valueAsNumber));
+    slider.addEventListener("pointermove", event => {
+      if (event.pointerType !== "mouse" || event.buttons) return;
+      const index = Math.floor(event.offsetX / slider.clientWidth * days.length);
+      if (days[index]) select(index);
+    });
+  }
+</script>
+
+<style>
+  .activity {
+    display: grid;
+    grid-template-columns: 1fr 2.2fr;
+    gap: 32px;
+    align-items: center;
+    margin-top: clamp(36px, 5vw, 64px);
+    padding-top: 34px;
+    border-top: 1px solid var(--line);
+  }
+  .total { font: 430 clamp(32px, 3.4vw, 44px)/1.1 var(--serif); letter-spacing: -.035em; margin-top: 14px; }
+  .scope { color: var(--muted); font-size: 15px; }
+  .scope :global(svg) { display: inline; vertical-align: middle; margin-left: 3px; }
+  .chart { position: relative; color: var(--faint); }
+  .plot { height: 84px; display: flex; position: relative; }
+  .plot span { flex: 1; display: flex; align-items: end; margin-inline: clamp(1px, .2vw, 3px); }
+  .plot span::after {
+    content: "";
+    width: 100%;
+    height: var(--height);
+    min-height: 4px;
+    background: var(--orange);
+    border-radius: 3px;
+  }
+  .plot span.empty::after { background: var(--line-strong); }
+  .plot input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: crosshair; }
+  .plot:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .dates, .readout { display: flex; align-items: center; margin-top: 12px; justify-content: space-between; }
+  .readout { display: none; justify-content: center; color: var(--ink); }
+  .chart:has(input:is(:hover,:focus)) .selected::after { background: var(--ink); }
+  .chart:has(input:is(:hover,:focus)) .dates { display: none; }
+  .chart:has(input:is(:hover,:focus)) .readout { display: flex; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 700px) {
+    .activity { grid-template-columns: 1fr; gap: 24px; padding-top: 24px; }
+    .plot { height: 72px; }
+    .mono { font-size: 11px; }
+  }
+</style>

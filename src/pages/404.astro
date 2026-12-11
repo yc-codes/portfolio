@@ -8,16 +8,10 @@ import { site } from "../data/site";
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#fbfbfa" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0c0c0d" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#181816" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Page not found — {site.name}</title>
-    <script is:inline>
-      try {
-        const t = localStorage.getItem("theme");
-        if (t) document.documentElement.dataset.theme = t;
-      } catch {}
-    </script>
   </head>
   <body>
     <main>
@@ -27,12 +21,9 @@ import { site } from "../data/site";
       <a class="btn primary" href="/">Back to the portfolio</a>
     </main>
     <style>
-      html {
-        scroll-snap-type: none;
-      }
       main {
         min-height: 100svh;
-        max-width: var(--container);
+        max-width: calc(var(--container) + 2 * var(--gutter));
         margin: 0 auto;
         padding: 72px var(--gutter);
         display: flex;
@@ -50,7 +41,7 @@ import { site } from "../data/site";
       }
       h1 em {
         font-style: italic;
-        color: var(--muted);
+        color: var(--accent);
       }
       .sub {
         margin: 20px 0 28px;

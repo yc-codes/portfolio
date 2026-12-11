@@ -1,0 +1,135 @@
+---
+import Icon from "./Icon.astro";
+import Monogram from "./Monogram.astro";
+import { links, site } from "../data/site";
+
+const profiles = links.filter(link => link.href.startsWith("http"));
+---
+<footer id="contact" class="inner" aria-labelledby="contact-heading">
+  <div class="contact">
+    <h2 id="contact-heading">
+      Say hello
+      <svg viewBox="0 0 66 45" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 4c25-5 45 11 34 18-9 6-14-12-2-13 16-2 26 14 23 32m-10-11 10 12 7-14"/>
+      </svg>
+    </h2>
+    <a class="email" href={`mailto:${site.email}`}>
+      <span>{site.email}</span><Icon name="arrow" />
+    </a>
+    <button type="button" class="copy" hidden>
+      <Icon name="copy" size={16} />
+      <span role="status">Copy email</span>
+    </button>
+    <ul aria-label="Social profiles">
+      {profiles.map(link => (
+        <li>
+          <a href={link.href} target="_blank" rel="me noopener noreferrer" title={link.handle}>
+            {link.label}<Icon name="arrow" size={14}/>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="signoff">
+    <Monogram />
+    <small>© {new Date().getFullYear()} {site.name}</small>
+    <a href="#top">Back to top <Icon name="up" size={16}/></a>
+  </div>
+</footer>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>("footer .copy")!;
+  const email = document.querySelector<HTMLElement>("footer .email span")!;
+  const status = button.querySelector("[role=status]")!;
+  let reset: number;
+  button.hidden = false;
+  button.addEventListener("click", async () => {
+    clearTimeout(reset);
+    try {
+      await navigator.clipboard.writeText(email.textContent!.trim());
+      status.textContent = "Copied. Now say hi.";
+    } catch {
+      window.getSelection()?.selectAllChildren(email);
+      status.textContent = "Email selected. Copy it manually.";
+    }
+    reset = window.setTimeout(() => { status.textContent = "Copy email"; }, 3000);
+  });
+</script>
+
+<style>
+  footer { margin-top: var(--space); border-top: 1px solid var(--line); }
+  .contact {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: clamp(56px, 6vw, 86px) 0;
+  }
+  h2 {
+    position: relative;
+    color: var(--orange);
+    font: 500 clamp(26px, 3vw, 36px)/1 var(--hand);
+    letter-spacing: 0;
+    transform: rotate(-5deg);
+  }
+  h2 svg { position: absolute; width: 1.8em; left: 108%; top: 65%; }
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 520;
+    color: var(--muted);
+    transition: color .2s;
+  }
+  a:hover { color: var(--ink); }
+  a :global(svg) { transition: transform .25s var(--ease); }
+  .contact a:hover :global(svg) { transform: translate(12%, -12%); }
+  .email {
+    margin: 32px 0 20px;
+    color: var(--ink);
+    font: 430 clamp(28px, 9vw, 96px)/1.12 var(--serif);
+    letter-spacing: -.05em;
+    gap: .15em;
+  }
+  .email :global(svg) { width: .6em; height: .6em; color: var(--orange); margin-bottom: .1em; }
+  .email:hover { color: var(--accent); }
+  .copy:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: -12px 0 16px;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 520;
+    color: var(--accent);
+  }
+  .copy:not([hidden]):hover { color: var(--ink); }
+  ul { display: flex; justify-content: center; flex-wrap: wrap; column-gap: clamp(16px, 3vw, 38px); }
+  li a { justify-content: center; min-width: 24px; }
+  .signoff {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid var(--line);
+    padding: 24px 0 calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  small { color: var(--faint); font-size: 14px; }
+  .signoff a { justify-self: end; }
+  .signoff a:hover :global(svg) { transform: translateY(-3px); }
+  @media (max-width: 560px) {
+    ul { width: 100%; justify-content: space-evenly; column-gap: 8px; }
+    ul :global(svg) { display: none; }
+    ul a, .signoff a { font-size: 14px; }
+    .signoff > :global(svg) { width: 38px; }
+    .signoff { padding-top: 16px; }
+    small { font-size: 12px; }
+  }
+  @media (max-width: 380px) {
+    .signoff { grid-template-columns: auto 1fr auto; gap: 12px; }
+    .signoff a { gap: 3px; font-size: 13px; }
+    ul a { font-size: 13px; }
+  }
+</style>

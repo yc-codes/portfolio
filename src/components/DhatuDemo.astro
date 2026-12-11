@@ -1,0 +1,103 @@
+---
+const patterns = ["Ridge", "Fold", "Spool", "Loom"];
+const inks = ["Pine", "Rust", "Indigo", "Berry"];
+const layers = Array.from({ length: 17 }, (_, i) => i);
+---
+<div data-dhatu-demo>
+  <svg viewBox="0 0 480 224" role="img" aria-label="Print preview">
+    <g class="ridge" fill="currentColor">
+      <rect width="480" height="224" fill="var(--paper)" />
+      <circle cx="292" cy="80" r="45" fill="var(--sun)" />
+      <path opacity=".24" d="M0 63l17 8 23-22 21 16 4-2 37 24 20-16 31 31 16-8 9 3 24-21 25 20 8-2 18 12 26-13 11 4 27-21 13 8 37-40 12 5 7-9 42 33 34-25 18 4V224H0Z" />
+      <path opacity=".32" d="M0 91l33-15 13 5 18-12 21 18 6-2 36 26 22-6 26 16 16-6 26 7 15-15 14 5 13-4 49 15 32-17 17 2 33-29 10 4 23-27 5 3 25-20 27 12V224H0Z" />
+      <path opacity=".48" d="M0 75l24 4 21 21 7-5 12 2 19 18 40 8 9-3 37 20 37-8 14 6 40-6 9 7 32-11 28-23 19 11 38-17 26-21 20 7 30-19 18 4V224H0Z" />
+      <path opacity=".64" d="M0 106l34-8 30 16 19-5 44 18 30 1 60 24 27-2 15 11 30 6 26-20 23 2 51-26 29 7 45-22 17 4V224H0Z" />
+      <path opacity=".76" d="M0 178l52-16 41 11 50-18 52 14 37 7 42-14 36-6 56-29 33-8 38-24 43-9V224H0Z" />
+      <path d="M0 121l55 23 28 3 25 12 15-3 37 20 46 6 32 12 52-16 47 2 42-9 32-15 33-4 36-20V224H0Z" />
+      <path d="M123 43q9-1 13 5 4-7 13-8M154 33q6-1 9 3 3-5 9-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+    </g>
+    <g class="fold">
+      {layers.map(i => <path transform={`translate(${i * 8} 0)`} d={`M48 ${163 + i}L147 ${45 - i}Q154 ${37 - i} 158 ${47 - i}L202 ${170 + i}Q207 ${181 + i} 215 ${171 + i}L304 ${43 + i}`} />)}
+    </g>
+    <g class="spool">
+      {layers.map(i => <ellipse transform="rotate(-19 240 112)" cx={140 + i * 12.5} cy="112" rx={58 + (8 - Math.abs(i - 8)) * 5} ry="53" />)}
+    </g>
+    <g class="loom">
+      {layers.map(i => <path d={`M36 ${146 - i * 6}C120 ${146 - i * 6} 100 ${32 + i * 8} 158 ${32 + i * 8}S220 ${193 - i * 8} 270 ${193 - i * 8}S330 ${28 + i * 9} 370 ${28 + i * 9}S410 ${116 - i * 3} 444 ${116 - i * 3}`} />)}
+    </g>
+  </svg>
+  <div class="patterns" role="radiogroup" aria-label="Pattern">
+    {patterns.map((pattern, i) => (
+      <label>
+        <input type="radio" name="pattern" value={pattern} checked={i === 0} />
+        <span>{pattern}</span>
+      </label>
+    ))}
+  </div>
+  <div class="palette" role="radiogroup" aria-label="Ink palette">
+    <span>Ink</span>
+    {inks.map((ink, i) => (
+      <label title={ink}>
+        <input type="radio" name="palette" value={ink} checked={i === 0} aria-label={ink} />
+        <span></span>
+      </label>
+    ))}
+  </div>
+</div>
+
+<style>
+  [data-dhatu-demo], label:has([value="Pine"]) { --ink-color: #154a48; --paper: #f5e6c7; --sun: #ed7547; }
+  [data-dhatu-demo]:has([value="Rust"]:checked), label:has([value="Rust"]) { --ink-color: #92301e; --paper: #ffdfa7; --sun: #ff941f; }
+  [data-dhatu-demo]:has([value="Indigo"]:checked), label:has([value="Indigo"]) { --ink-color: #273e85; --paper: #c3defa; --sun: #fff4d3; }
+  [data-dhatu-demo]:has([value="Berry"]:checked), label:has([value="Berry"]) { --ink-color: #79284b; --paper: #f8cfde; --sun: #ef5f42; }
+
+  svg {
+    width: 100%;
+    border-radius: 9px;
+    background: var(--ink-color);
+    color: var(--ink-color);
+    stroke: var(--paper);
+    stroke-width: 2;
+    fill: none;
+  }
+  g { display: none; }
+  .ridge { stroke: none; }
+  [data-dhatu-demo]:has([value="Ridge"]:checked) .ridge,
+  [data-dhatu-demo]:has([value="Fold"]:checked) .fold,
+  [data-dhatu-demo]:has([value="Spool"]:checked) .spool,
+  [data-dhatu-demo]:has([value="Loom"]:checked) .loom { display: block; }
+
+  .patterns {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 3px;
+    margin: 12px 0 6px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  label {
+    display: grid;
+    position: relative;
+    place-items: center;
+    min-height: 40px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .patterns span { width: 100%; line-height: 40px; border-radius: 7px; text-align: center; }
+  .patterns input:checked + span { background: var(--line); color: var(--ink); }
+  .palette { display: flex; align-items: center; color: var(--muted); font-size: 14px; }
+  .palette > span { margin-right: auto; }
+  .palette label { width: 42px; }
+  .palette label span {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(120deg, var(--ink-color) 50%, var(--paper) 50%);
+  }
+  .palette input:checked + span { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+  .palette input:focus-visible + span { outline-offset: 5px; }
+</style>

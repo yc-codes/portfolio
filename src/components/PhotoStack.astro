@@ -1,0 +1,217 @@
+---
+import { Image } from "astro:assets";
+import portrait from "../assets/photos/hero-portrait.jpg";
+import ride from "../assets/photos/ride-sunset-portrait.jpg";
+import demo from "../assets/photos/presenting.jpg";
+import sunset from "../assets/photos/camera-sunset.webp";
+import mirror from "../assets/photos/camera-mirror.webp";
+
+const photos = [
+  { src: portrait, caption: "Yours truly", date: "May ’26", alt: "Yash Chauhan in a garden, wearing sunglasses" },
+  { src: ride, caption: "Sunset ride", date: "Nov ’25", alt: "Yash on a sunset ride with his Honda CB350C" },
+  { src: demo, caption: "Demo day", date: "Dec ’25", alt: "Yash presenting Voyage AI" },
+  { src: sunset, caption: "Golden hour", date: "Dec ’25", alt: "Yash behind the camera at sunset" },
+  { src: mirror, caption: "Self-portrait", date: "Jan ’26", alt: "Yash taking a photo in a mirror" },
+];
+const number = (i: number) => String(i).padStart(2, "0");
+---
+<div class="album">
+  <button type="button" class="stack" disabled aria-label="Flip through photos of Yash" aria-describedby="photo-description" aria-keyshortcuts="ArrowLeft ArrowRight">
+    <svg class="rays" viewBox="0 0 50 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true">
+      <path d="M5 21Q8 9 11 4M17 29Q28 14 36 10M25 40Q34 36 46 36"/>
+    </svg>
+    <span class="note" aria-hidden="true">
+      Flip through
+      <svg viewBox="0 0 82 56" width="82" height="56" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 48C26 53 51 35 42 25C34 16 19 37 38 40C56 43 71 23 75 6M61 15Q72 9 76 4L79 21" />
+      </svg>
+    </span>
+  </button>
+  <span class="deck" aria-hidden="true">
+    {photos.map(({src, alt, caption, date}, i) => (
+      <span class="print" data-date={date} data-depth={i === photos.length - 1 ? -1 : i} aria-hidden={i !== 0}>
+        <Image src={src} alt={alt} widths={[360, 640, 960]} sizes="(max-width: 700px) 53vw, 300px" loading="eager" fetchpriority={i === 0 ? "high" : "low"} draggable="false" />
+        <span class="caption">{caption} <span class="mono">{date}<br/>{number(i+1)} / {number(photos.length)}</span></span>
+      </span>
+    ))}
+  </span>
+  <span class="announcement" id="photo-description" role="status">{photos[0].alt}, {photos[0].date}. 1 of {photos.length}.</span>
+</div>
+
+<script>
+  const stack = document.querySelector<HTMLButtonElement>(".stack")!;
+  const prints = [...document.querySelectorAll<HTMLElement>(".album .print")];
+  const rays = stack.querySelector(".rays")!;
+  const announcement = document.getElementById("photo-description")!;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const spring = { duration: 340, easing: "cubic-bezier(.18,1.4,.32,1)" };
+  let current = 0;
+  let drag: { id: number; x: number; width: number } | undefined;
+  let moved = false;
+  stack.disabled = false;
+
+  function flip(step: number) {
+    const outgoing = prints[current];
+    // Start from the visible poses, even when another flick is still settling.
+    const poses = prints.map(photo => getComputedStyle(photo).transform);
+    current = (current + step + prints.length) % prints.length;
+    const front = prints[current];
+    announcement.textContent = `${front.querySelector("img")!.alt}, ${front.dataset.date}. ${current + 1} of ${prints.length}.`;
+    prints.forEach((photo, index) => {
+      photo.getAnimations().forEach(animation => animation.cancel());
+      photo.style.removeProperty("transform");
+      photo.style.removeProperty("z-index");
+      const depth = (index - current + prints.length) % prints.length;
+      photo.dataset.depth = String(depth === prints.length - 1 ? -1 : depth);
+      photo.setAttribute("aria-hidden", String(index !== current));
+      if (reduced.matches || depth > 1 && depth < prints.length - 1) return;
+
+      if (photo !== outgoing) {
+        photo.animate([{ transform: poses[index] }, {}], spring);
+        return;
+      }
+      // Keep the moving print above the deck until it fades out.
+      photo.style.zIndex = "4";
+      const flick = `translate(${-step * 66}%, -13%) rotate(${-step * 23}deg) scale(.94)`;
+      const exit = photo.animate([
+        { transform: poses[index] },
+        { opacity: 1, offset: .62 },
+        { transform: flick, opacity: 0 },
+      ], { duration: 155, easing: "cubic-bezier(.22,.6,.42,1)" });
+      exit.onfinish = () => {
+        photo.style.removeProperty("z-index");
+        photo.animate([{ transform: flick, opacity: 0 }, {}], { duration: 175, easing: "ease-out" });
+      };
+    });
+    if (!reduced.matches) {
+      rays.animate([{ transform: "scale(.55)", opacity: 0 }, { transform: "scale(1.18)", offset: .5 }, {}], spring);
+    }
+  }
+
+  stack.addEventListener("click", event => {
+    if (!moved || event.detail === 0) flip(1);
+  });
+  stack.addEventListener("keydown", event => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    flip(event.key === "ArrowRight" ? 1 : -1);
+  });
+
+  stack.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    moved = false;
+    drag = { id: event.pointerId, x: event.clientX, width: stack.clientWidth };
+    stack.setPointerCapture(event.pointerId);
+  });
+  stack.addEventListener("pointermove", event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x;
+    if (!moved && Math.abs(dx) < 6) return;
+    if (!moved) prints[current].getAnimations().forEach(animation => animation.cancel());
+    moved = true;
+    if (reduced.matches) return;
+    const distance = Math.max(-.55, Math.min(.55, dx / drag.width));
+    prints[current].style.transform = `translateX(${distance * 100}%) rotate(${4 + distance * 25}deg)`;
+  });
+  stack.addEventListener("lostpointercapture", event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    drag = undefined;
+    const photo = prints[current];
+    if (!photo.style.transform) return;
+    const transform = photo.style.transform;
+    photo.style.removeProperty("transform");
+    if (!reduced.matches) photo.animate([{ transform }, {}], spring);
+  });
+  stack.addEventListener("pointerup", event => {
+    if (!drag || drag.id !== event.pointerId || !moved) return;
+    const dx = event.clientX - drag.x;
+    if (Math.abs(dx) > drag.width * .14) {
+      drag = undefined;
+      flip(dx < 0 ? 1 : -1);
+    }
+  });
+</script>
+
+<style>
+  .album {
+    justify-self: center;
+    position: relative;
+    width: min(23vw, 290px);
+    aspect-ratio: .81;
+    isolation: isolate;
+  }
+  .stack {
+    position: absolute;
+    inset: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y pinch-zoom;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .stack:disabled { cursor: auto; }
+  .deck, .print { position: absolute; inset: 0; }
+  .deck { pointer-events: none; container-type: inline-size; transition: transform .22s var(--ease); }
+  .print {
+    display: flex;
+    flex-direction: column;
+    padding: 3.5% 3.5% 0;
+    background: #fffdf6;
+    border-radius: 5px;
+    box-shadow: 0 2px 4px #0003, 0 14px 26px -10px #0007;
+    pointer-events: none;
+  }
+  .print img { flex: 1; width: 100%; min-height: 0; object-fit: cover; border-radius: 2px; }
+  .print:nth-child(3) img { object-position: 12% center; }
+  .caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 2%;
+    height: 15cqw;
+    font: 550 8.5cqw/1 var(--hand);
+    color: #272521;
+  }
+  .caption .mono { color: #615d55; text-align: right; line-height: 1.2; font-size: max(9px, 3.6cqw); }
+  .print[aria-hidden="true"] .caption { opacity: 0; transition: opacity .1s ease-out; }
+  .print[aria-hidden="false"] .caption { transition: opacity .16s ease-out; }
+  [data-depth="0"] { z-index: 3; transform: rotate(4deg); }
+  [data-depth="1"] { z-index: 2; transform: translate(11%, 1%) rotate(13deg); }
+  [data-depth="-1"] { z-index: 1; transform: translate(-11%, 1%) rotate(-10deg); }
+  .print:not([data-depth="0"],[data-depth="1"],[data-depth="-1"]) { visibility: hidden; transform: scale(.92); }
+  .rays {
+    position: absolute;
+    width: 17%;
+    bottom: 97%;
+    left: 104%;
+    transform-origin: bottom left;
+    color: var(--orange);
+    pointer-events: none;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .stack:enabled:hover + .deck { transform: translateY(-1.5%) rotate(-2deg) scale(1.04); }
+    .stack:enabled:active + .deck { transition-duration: .08s; transform: scale(.97); }
+  }
+  .note {
+    position: absolute;
+    top: 93%;
+    right: 110%;
+    display: flex;
+    align-items: end;
+    white-space: nowrap;
+    gap: 5px;
+    font: 500 23px/1 var(--hand);
+    transform: rotate(-8deg);
+    color: var(--muted);
+  }
+  .note svg { width: clamp(50px, 5vw, 80px); height: auto; margin-bottom: 7px; }
+  .stack:disabled .note { display: none; }
+  .announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 1000px) {
+    .note { top: 110%; right: 62%; font-size: 20px; }
+  }
+  @media (max-width: 700px) {
+    .album { width: min(52vw, 240px); }
+    .note { top: 108%; right: 63%; font-size: 19px; }
+    .note svg { width: 42px; }
+  }
+</style>

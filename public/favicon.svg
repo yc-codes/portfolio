@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#111113"/>
-  <text x="32" y="41" text-anchor="middle" font-family="-apple-system, Helvetica, Arial, sans-serif" font-weight="600" font-size="26" letter-spacing="-1" fill="#fbfbfa">yc</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 52">
+  <path d="M4 13C7 8 10 6 11 10l1 15C13 35 24 12 29 6 25 23 16 47 7 48c-8 1-4-12 22-23M47 13c4-10-14-3-17 12-2 10 10 6 21-6" fill="none" stroke="#22221f" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="54" cy="29" r="3.4" fill="#ee592b"/>
+  <style>@media(prefers-color-scheme:dark){path{stroke:#faf9f6}}</style>
 </svg>

@@ -1,0 +1,89 @@
+---
+// Device Index snapshot, 28 Oct 2026. Each local listing is divided by that day's
+// USD exchange rate, then rounded to the nearest dollar. Same configuration across stores.
+const countries = ["United States", "Japan", "India", "United Kingdom"];
+const devices = [
+  { name: "iPhone 17", specs: "256 GB · Mist Blue", prices: [899, 1012, 1049, 1197] },
+  { name: "iPad", specs: "128 GB · Wi-Fi · Blue", prices: [449, 474, 524, 571] },
+  { name: "MacBook Air", specs: "13″ · M5 · 16 GB · 1 TB · Starlight", prices: [1599, 1766, 1953, 2129] },
+];
+const initial = devices[0].prices;
+const maximum = Math.max(...devices.flatMap(d => d.prices));
+---
+<div data-device-demo>
+  <select aria-label="Compare prices for a device">
+    {devices.map(({ name, specs, prices }) => <option data-specs={specs} data-prices={JSON.stringify(prices)}>{name}</option>)}
+  </select>
+  <div aria-live="polite" aria-atomic="true">
+    <p class="specs">{devices[0].specs}</p>
+    <ul style={`--maximum: ${maximum}`}>
+      {countries.map((country, i) => (
+        <li style={`--amount: ${initial[i]}`}>
+          <span>{country}</span>
+          <div class="bar" aria-hidden="true"></div>
+          <strong>${initial[i].toLocaleString('en-US')}</strong>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <p>Sample prices in USD · <time datetime="2026-10-28">28 Oct 2026</time></p>
+</div>
+
+<script>
+  const demo = document.querySelector('[data-device-demo]')!;
+  const select = demo.querySelector('select')!;
+  const rows = demo.querySelectorAll('li');
+  function compare() {
+    const data = select.selectedOptions[0].dataset;
+    const prices: number[] = JSON.parse(data.prices!);
+    demo.querySelector('.specs')!.textContent = data.specs!;
+    rows.forEach((row, i) => {
+      row.style.setProperty('--amount', String(prices[i]));
+      row.querySelector('strong')!.textContent = '$' + prices[i].toLocaleString('en-US');
+    });
+  }
+  select.addEventListener('change', compare);
+  compare();
+</script>
+
+<style>
+  select {
+    width: 100%;
+    min-height: 44px;
+    padding-inline: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    color: var(--ink);
+    font: 500 16px var(--sans);
+    cursor: pointer;
+  }
+  .specs { margin-top: 8px; color: var(--muted); }
+  ul { margin: 8px 0; }
+  li {
+    display: grid;
+    grid-template-columns: 7.7em 1fr 4em;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .bar {
+    height: 9px;
+    border-radius: 2px;
+    overflow: hidden;
+    background: var(--line);
+  }
+  .bar::after {
+    content: '';
+    display: block;
+    height: 100%;
+    background: #95cbb3;
+    transform-origin: left;
+    transform: scaleX(calc(var(--amount) / var(--maximum)));
+    transition: transform .28s var(--ease);
+  }
+  strong { font: 500 14px var(--mono); color: var(--ink); text-align: right; }
+  p { color: var(--faint); font-size: 13px; }
+</style>

@@ -1,0 +1,157 @@
+---
+import { Image } from "astro:assets";
+import KeptDemo from "./KeptDemo.astro";
+import DhatuDemo from "./DhatuDemo.astro";
+import SongbookDemo from "./SongbookDemo.astro";
+import DeviceDemo from "./DeviceDemo.astro";
+import JsonPlayground from "./JsonPlayground.astro";
+import Clip from "./Clip.astro";
+import Icon from "./Icon.astro";
+import { projects } from "../data/site";
+
+const demos = {
+  kept: { component: KeptDemo, label: "Search the library", hint: "Try Kept" },
+  dhatu: { component: DhatuDemo, label: "Design a print", hint: "Try Dhatu" },
+  songbook: { component: SongbookDemo, label: "Browse the songbook", hint: "Switch scripts" },
+  device: { component: DeviceDemo, label: "Compare device prices", hint: "Four countries" },
+  json: { component: JsonPlayground, label: "Try json2ts", hint: "Live in your browser" },
+};
+---
+<div class="projects">
+  {projects.map(p => {
+    const { component: Demo, label, hint } = demos[p.demo];
+    return (
+      <article id={p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}>
+        <div class:list={["preview", { native: !p.url }]}>
+          <div class="browser">
+            {p.url && <div class="bar" aria-hidden="true">
+              <i></i>
+              <span>{p.url}</span>
+            </div>}
+            <div class="screen">
+              {p.video ? <Clip {...p.video} title={p.title} /> : p.image && (
+                <Image src={p.image} alt={p.imageAlt ?? ""} widths={[560, 960, 1440]} sizes="(max-width: 760px) 90vw, 490px" loading="lazy" />
+              )}
+            </div>
+          </div>
+        </div>
+        <div class="description">
+          <p class="meta mono">{p.kind} <span>·</span> {p.year}</p>
+          <h3><a href={p.href} target="_blank" rel="noopener noreferrer">{p.title}<Icon name="arrow" size={22}/></a></h3>
+          <p class="summary">{p.summary}</p>
+          <div class="actions">
+            <a class="tlink" href={p.href} target="_blank" rel="noopener noreferrer">{p.source ? "Visit site" : "View project"} <Icon name="arrow" size={14}/></a>
+            {p.source && <a class="tlink" href={p.source} target="_blank" rel="noopener noreferrer"><Icon name="github" size={16}/> Source</a>}
+          </div>
+          <details class="build">
+            <summary>Behind the build</summary>
+            <dl>
+              {p.facts.map(f => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+              <div><dt>The problem</dt><dd>{p.buildNote.problem}</dd></div>
+              <div><dt>The approach</dt><dd>{p.buildNote.approach}</dd></div>
+              <div><dt>Trade-off</dt><dd>{p.buildNote.consideration}</dd></div>
+            </dl>
+          </details>
+          <details class="playground" data-playground={p.demo === "json" ? "" : undefined}>
+            <summary>{label} <span>{hint}</span></summary>
+            <div class="play-body"><Demo /></div>
+          </details>
+        </div>
+      </article>
+    );
+  })}
+</div>
+
+<style>
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 52px clamp(24px, 3vw, 40px);
+    align-items: start;
+  }
+  article { min-width: 0; }
+  .preview {
+    --bar-height: clamp(21px, 2vw, 28px);
+    padding: 8.5% 7%;
+    border-radius: 18px;
+    background: #604735;
+    box-shadow: inset 0 0 0 1px #38261608;
+    overflow: hidden;
+  }
+  .native { padding-block: calc(8.5% + var(--bar-height) / 2); }
+  #kept .preview { background: #354b61; }
+  #dhatu .preview { background: #704537; }
+  #the-device-index .preview { background: #334d45; }
+  #json2ts .preview { background: #42435e; }
+  .browser {
+    border-radius: 9px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px #0001, 0 2px 5px #23180114, 0 14px 35px -10px #1810004d;
+    transition: transform .4s var(--ease);
+  }
+  @media (hover: hover) {
+    .preview:hover .browser { transform: scale(1.025); }
+  }
+  .bar {
+    display: grid;
+    place-items: center;
+    position: relative;
+    height: var(--bar-height);
+    background: #fcfbf9;
+    color: #60605e;
+    font: 500 clamp(8px, .7vw, 10px) var(--sans);
+  }
+  .bar i {
+    position: absolute;
+    left: 20px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    color: #cfcecb;
+    background: currentColor;
+    box-shadow: -9px 0, 9px 0;
+  }
+  .screen { aspect-ratio: 16/10; background: var(--sunken); }
+  .description { padding-top: 24px; }
+  .meta { display: flex; gap: 9px; color: var(--faint); }
+  h3 { margin: 10px 0; font-size: clamp(27px, 2.6vw, 34px); }
+  h3 a, .actions a { display: inline-flex; align-items: center; gap: 8px; }
+  h3 a:hover { color: var(--accent); }
+  h3 :global(svg) { flex-shrink: 0; margin-bottom: 4px; }
+  .summary, dd { color: var(--muted); }
+  .actions { display: flex; gap: 24px; margin: 16px 0 18px; font-weight: 550; font-size: 15px; }
+  .build { font-size: 14px; border-block: 1px solid var(--line); }
+  .build summary { padding: 12px 0; }
+  .playground {
+    container-type: inline-size;
+    margin-top: 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .playground summary { padding: 14px 16px; border-radius: 12px; }
+  .playground summary::after { color: var(--orange); }
+  .playground summary span { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 400; }
+  .play-body { padding: 0 16px 16px; }
+  @container (max-width: 340px) { .playground summary span { display: none; } }
+  dl { padding: 6px 0 18px; display: grid; gap: 12px; }
+  dl div { display: grid; grid-template-columns: 100px 1fr; gap: 12px; }
+  @media (min-width: 761px) {
+    article:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      align-items: start;
+    }
+    article:last-child:nth-child(odd) .description { padding-top: 0; }
+  }
+  @media (max-width: 760px) {
+    .projects { grid-template-columns: 1fr; gap: 40px; }
+    .description { padding-top: 20px; }
+    .preview { border-radius: 12px; }
+  }
+  @media (max-width: 480px) {
+    dl div { grid-template-columns: 1fr; gap: 3px; }
+    dt { font-weight: 600; }
+  }
+</style>

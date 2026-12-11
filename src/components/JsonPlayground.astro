@@ -1,23 +1,18 @@
-<details class="playground" data-playground>
-  <summary>Try json2ts <span>Live in your browser ↗</span></summary>
-  <div class="play-body">
-    <p class="hint">Change the JSON. See the types. Nothing is uploaded.</p>
-    <label class="preset">Example
-      <select data-preset><option value="profile">Profile</option><option value="cart">Shopping cart</option><option value="nested">Nested objects</option></select>
-    </label>
-    <div class="view-switch" role="group" aria-label="Editor view">
-      <button type="button" data-view="json" aria-pressed="true">JSON</button>
-      <button type="button" data-view="typescript" aria-pressed="false">TypeScript</button>
-    </div>
-    <div class="editors" data-active-view="json">
-      <div class="input-pane"><label for="json-input">JSON input</label><textarea id="json-input" spellcheck="false" maxlength="12000" aria-describedby="json-status" wrap="off">{`{\n  "name": "Yash",\n  "builds": ["web", "mobile"],\n  "openSource": true\n}`}</textarea></div>
-      <div class="output-pane"><label for="ts-output">TypeScript output</label><textarea id="ts-output" readonly spellcheck="false" wrap="off" aria-label="Generated TypeScript"></textarea></div>
-    </div>
-    <p id="json-status" class="hint" role="status">Open the playground to load the converter.</p>
-    <a href="https://json2ts.vercel.app" target="_blank" rel="noopener noreferrer">Open the full tool ↗</a>
-    <noscript><p>The live playground needs JavaScript. You can still watch the demo above.</p></noscript>
-  </div>
-</details>
+<p class="hint">Change the JSON. See the types. Nothing is uploaded.</p>
+<label class="preset">Example
+  <select data-preset><option value="profile">Profile</option><option value="cart">Shopping cart</option><option value="nested">Nested objects</option></select>
+</label>
+<div class="view-switch" role="group" aria-label="Editor view">
+  <button type="button" data-view="json" aria-pressed="true">JSON</button>
+  <button type="button" data-view="typescript" aria-pressed="false">TypeScript</button>
+</div>
+<div class="editors" data-active-view="json">
+  <div class="input-pane"><label for="json-input">JSON input</label><textarea id="json-input" spellcheck="false" maxlength="12000" aria-describedby="json-status" wrap="off">{`{\n  "name": "Yash",\n  "builds": ["web", "mobile"],\n  "openSource": true\n}`}</textarea></div>
+  <div class="output-pane"><label for="ts-output">TypeScript output</label><textarea id="ts-output" readonly spellcheck="false" wrap="off" aria-label="Generated TypeScript"></textarea></div>
+</div>
+<p id="json-status" class="hint" role="status">Open the playground to load the converter.</p>
+<a href="https://json2ts.vercel.app" target="_blank" rel="noopener noreferrer">Open the full tool ↗</a>
+<noscript><p>The live playground needs JavaScript. You can still watch the demo above.</p></noscript>
 
 <script>
   const panel = document.querySelector<HTMLDetailsElement>('[data-playground]')!;
@@ -67,10 +62,6 @@
 </script>
 
 <style>
-  .playground { margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
-  summary { padding: 14px 16px; cursor: pointer; font-size: 14px; font-weight: 600; }
-  summary span { float: right; font-size: 11px; color: var(--muted); font-weight: 400; }
-  .play-body { padding: 0 16px 16px; }
   .hint { color: var(--muted); font-size: 12px; margin: 8px 0 12px; }
   .preset { display: flex; align-items: center; gap: 12px; font-size: 12px; margin: 12px 0; }
   select, button { background: var(--bg); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 6px; padding: 8px; font: inherit; }
@@ -80,8 +71,7 @@
   textarea[aria-invalid] { border-color: var(--ink); }
   a { font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
   .view-switch { display: none; }
-  @media (max-width: 600px) {
-    summary span { display: none; }
+  @container (max-width: 440px) {
     .view-switch { display: flex; gap: 8px; margin-bottom: 12px; }
     button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
     .editors { grid-template-columns: minmax(0, 1fr); }

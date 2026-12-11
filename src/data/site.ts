@@ -1,4 +1,4 @@
-// All copy lives here. Edit freely.
+// Profile, projects and archive entries.
 import deviceIndex from "../assets/work/device-index.png";
 import json2ts from "../assets/work/json2ts.png";
 
@@ -9,12 +9,21 @@ export const site = {
   timezone: "Asia/Kolkata",
   email: "yashloop@proton.me",
   handle: "yc_codes",
-  headline: "I turn ideas into <em>shipped products.</em>",
-  subhead:
-    "I’m Yash, a software engineer building for web and mobile. From interfaces to APIs, I bring the pieces together with TypeScript, React and Flutter.",
+  greeting: "Hi, I’m",
+  employer: { name: "Kode Creators", url: "https://kodecreators.com/" },
+  tagline: "Your friendly neighbourhood AI developer.",
+  jokes: [
+    "I automate five-minute tasks in just six hours.",
+    "I asked AI for a hint. It rewrote the app.",
+    "I moved that button 2px. That was Tuesday.",
+    "I found the bug. Git says we’ve met before.",
+    "My side project now has a side project.",
+    "I close 30 tabs at once. It’s called a crash.",
+    "I write self-documenting code. It’s very shy.",
+    "It worked on the first try. I’m worried.",
+  ],
   description:
-    "Yash Chauhan is a software engineer in Vadodara, India, building products for the web and mobile with TypeScript, React, Next.js and Flutter.",
-  primaryContact: { label: "DM me on Instagram", href: "https://www.instagram.com/yc_codes" },
+    "Yash Chauhan is a software engineer in Vadodara, India. Try his projects, from a searchable screenshot library to a bilingual songbook.",
 };
 
 export const links = [
@@ -33,16 +42,16 @@ const repo: { stargazers_count?: number; forks_count?: number } | null = await f
 )
   .then((r) => (r.ok ? r.json() : null))
   .catch(() => null);
-export const json2tsStats = { stars: repo?.stargazers_count ?? 61, forks: repo?.forks_count ?? 3 };
+const json2tsStats = { stars: repo?.stargazers_count ?? 61, forks: repo?.forks_count ?? 3 };
 
 export type Project = {
   title: string;
+  demo: "kept" | "dhatu" | "songbook" | "device" | "json";
   year: string;
   href: string;
   source?: string;
   kind: string;
   summary: string;
-  stack: string[];
   facts: { label: string; value: string }[];
   buildNote: { problem: string; approach: string; consideration: string };
   image?: ImageMetadata;
@@ -53,18 +62,67 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    title: "Kept",
+    demo: "kept",
+    year: "2026",
+    kind: "Mac app",
+    href: "https://kept-topaz-ten.vercel.app/",
+    source: "https://github.com/yc-codes/Kept",
+    summary:
+      "A private library for screenshots, links and notes on your Mac. Find a screenshot by searching for a word you remember seeing in it.",
+    facts: [
+      { label: "Platform", value: "macOS 14 or later" },
+      { label: "Access", value: "Free and open source" },
+    ],
+    buildNote: {
+      problem: "I can usually remember what a screenshot said. I rarely remember its filename.",
+      approach: "Kept reads text on your Mac and indexes it alongside titles, notes and links. You can also give an AI assistant read-only access to the library.",
+      consideration: "The library stays on your Mac. If you connect a cloud-based assistant, it may send the items it reads to its provider.",
+    },
+    video: {
+      src: "/media/kept.mp4",
+      poster: "/media/kept-poster.jpg",
+      label: "Finding a saved mountain photo in Kept by searching for a word in its note",
+    },
+  },
+  {
+    title: "Dhatu",
+    demo: "dhatu",
+    year: "2026",
+    kind: "Component library",
+    href: "https://dhatu-9y2.pages.dev/",
+    source: "https://github.com/yc-codes/dhatu",
+    url: "dhatu-9y2.pages.dev",
+    summary:
+      "An open-source collection of interface components for developers and AI agents. Try them in a live demo, then copy the source into your project.",
+    facts: [
+      { label: "Examples", value: "Print studio, gallery and workspace" },
+      { label: "Licence", value: "MIT" },
+    ],
+    buildNote: {
+      problem: "An isolated button demo tells you very little about how it works alongside other controls.",
+      approach: "I built an interactive print studio where you can change patterns and colours, then inspect the components behind each control.",
+      consideration: "Owning the source makes customisation easy. It also means you decide when and how to bring in updates.",
+    },
+    video: {
+      src: "/media/dhatu.mp4",
+      poster: "/media/dhatu-poster.jpg",
+      label: "Changing patterns and colours in Dhatu’s print studio and browsing the component gallery",
+    },
+  },
+  {
     title: "Peoples Theatre Laboratory",
+    demo: "songbook",
     buildNote: {
       problem: "A songbook needs to serve readers in Hindi and Gujarati while remaining easy for the collective to publish.",
-      approach: "A custom admin handles publishing; the public pages re-render moments after content changes. The reading experience and editing workflow have separate jobs.",
-      consideration: "Publishing is not instantaneous: there is a short interval before the updated page is ready.",
+      approach: "I built a custom admin for the collective. When someone publishes a change, the site regenerates the public pages.",
+      consideration: "Readers see the previous version for a few moments while the updated page is generated.",
     },
     year: "2026",
     href: "https://peoplestheatrelaboratory.com",
     kind: "Website & CMS",
     summary:
-      "The home of a Vadodara theatre collective: its gatherings, and the words of every song sung at them, in Hindi and Gujarati. Staff publish from a custom admin, and the live pages re-render moments later.",
-    stack: ["Astro", "Payload CMS", "Next.js", "Postgres"],
+      "A bilingual songbook for a Vadodara theatre collective. Readers can explore 45 songs from 19 voices in Hindi and Gujarati.",
     facts: [
       { label: "Library", value: "45 songs from 19 voices" },
       { label: "Status", value: "Live" },
@@ -78,17 +136,17 @@ export const projects: Project[] = [
   },
   {
     title: "The Device Index",
+    demo: "device",
     buildNote: {
       problem: "A cheaper listing is only useful if it represents the same device configuration.",
       approach: "The index normalises configurations across regions, then converts prices into the buyer’s currency for comparison.",
-      consideration: "A converted listing price is a starting point for a purchase decision; import costs, local taxes and warranty terms still need checking.",
+      consideration: "A converted listing price is a starting point for a purchase decision. Import costs, local taxes and warranty terms still need checking.",
     },
     year: "2026",
     href: "https://the-device-index.vercel.app",
     kind: "Product",
     summary:
-      "A price-comparison index for laptops, phones, tablets and wearables. It normalises the same configuration across regions and converts it to your currency, so buyers can see where a device is genuinely cheapest.",
-    stack: ["TypeScript", "React", "TanStack Start"],
+      "See what the same phone, tablet or laptop costs in up to 39 countries. The index converts every price to your currency.",
     facts: [
       { label: "Coverage", value: "Up to 39 countries" },
       { label: "Status", value: "Live, in active development" },
@@ -104,6 +162,7 @@ export const projects: Project[] = [
   },
   {
     title: "json2ts",
+    demo: "json",
     buildNote: {
       problem: "Writing TypeScript interfaces by hand repeats information already present in an API response.",
       approach: "The app uses json-to-ts to infer interfaces from JSON, entirely in the browser. The playground here uses the same converter.",
@@ -114,8 +173,7 @@ export const projects: Project[] = [
     source: "https://github.com/yc-codes/json-2-ts",
     kind: "Open source",
     summary:
-      "A developer tool that turns any JSON payload into typed TypeScript interfaces instantly, entirely in the browser. Built to remove a repetitive step from everyday API work.",
-    stack: ["TypeScript", "Next.js"],
+      "I built this tool to save myself a repetitive step when working with APIs. Paste a JSON response and get TypeScript interfaces right in your browser.",
     facts: [
       { label: "GitHub", value: `${json2tsStats.stars} stars · ${json2tsStats.forks} forks` },
       { label: "Status", value: "Maintained" },
@@ -131,29 +189,14 @@ export const projects: Project[] = [
   },
 ];
 
-export const experience = [
-  { org: "Kode Creators", orgHref: "https://kodecreators.com/", role: "Software Engineer", period: "Present" },
-  { org: "Independent", role: "Open source & personal products", period: "2017 — Present" },
-];
-
-export const capabilities = [
-  { title: "Web", items: ["TypeScript", "React", "Next.js", "Astro", "Node.js"] },
-  { title: "Mobile", items: ["Flutter", "Dart", "Android", "PWAs"] },
-  { title: "Backend & tooling", items: ["PHP / Laravel", "REST APIs", "GitHub Actions", "Rust (exploring)"] },
-  { title: "AI agents", items: ["Claude Code", "Codex", "Agent workflows", "Context & architecture"] },
-];
-
-export const aiNote =
-  "I use Claude, Codex and other agents daily, and own the architecture, context and review that make their output shippable.";
-
 export const archive = [
-  { year: "2023", title: "vscode-react-lazy-imports", note: "VS Code helper for React lazy imports", stack: "TypeScript", href: "https://github.com/yc-codes/vscode-react-lazy-imports" },
-  { year: "2022", title: "nushell-build", note: "CI to compile portable Nushell binaries", stack: "GitHub Actions", href: "https://github.com/yc-codes/nushell-build" },
-  { year: "2021", title: "Rainbow", note: "Colour palette generator for Android", stack: "Flutter / Dart", href: "https://github.com/yc-codes/rainbow" },
-  { year: "2021", title: "Next.js i18n starter", note: "Next.js + Tailwind with localisation built in", stack: "Next.js", href: "https://github.com/yc-codes/next-tailwind-i18n-l10n-starter" },
-  { year: "2021", title: "GitHub for Flutter", note: "A GitHub client built in Flutter", stack: "Flutter", href: "https://github.com/yc-codes/github-flutter" },
-  { year: "2020", title: "Color Picker", note: "Lightweight colour picker for the web", stack: "HTML / JS", href: "https://github.com/yc-codes/color-picker" },
-  { year: "2018", title: "FairShare", note: "Private, secure video sharing", stack: "Java", href: "https://github.com/yc-codes/FairShare" },
+  { year: "2023", title: "vscode-react-lazy-imports", note: "VS Code helper for React lazy imports", href: "https://github.com/yc-codes/vscode-react-lazy-imports" },
+  { year: "2022", title: "nushell-build", note: "CI to compile portable Nushell binaries", href: "https://github.com/yc-codes/nushell-build" },
+  { year: "2021", title: "Rainbow", note: "Colour palette generator for Android", href: "https://github.com/yc-codes/rainbow" },
+  { year: "2021", title: "Next.js i18n starter", note: "Starter kit for multilingual websites", href: "https://github.com/yc-codes/next-tailwind-i18n-l10n-starter" },
+  { year: "2021", title: "GitHub for Flutter", note: "A mobile client for GitHub", href: "https://github.com/yc-codes/github-flutter" },
+  { year: "2020", title: "Color Picker", note: "Lightweight colour picker for the web", href: "https://github.com/yc-codes/color-picker" },
+  { year: "2018", title: "FairShare", note: "Private, secure video sharing", href: "https://github.com/yc-codes/FairShare" },
 ];
 
 export const personal = {
@@ -162,6 +205,6 @@ export const personal = {
 };
 
 export const pool = {
-  label: "Also",
+  label: "Pool",
   text: "I love a good game of pool. My opponents usually need a rematch.",
 };

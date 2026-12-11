@@ -1,0 +1,93 @@
+---
+import Monogram from "./Monogram.astro";
+import Icon from "./Icon.astro";
+import { site } from "../data/site";
+const nav = [
+  { id: "work", label: "Work" },
+  { id: "about", label: "About" },
+  { id: "contact", label: "Contact" },
+];
+---
+<header>
+  <div class="inner">
+    <a class="home" href="#top" aria-label={`${site.name} home`}>
+      <Monogram />
+    </a>
+    <nav aria-label="Main">
+      <button class="menu" type="button" aria-label="Navigation menu" aria-expanded="false" aria-controls="nav-links" hidden>
+        <span><Icon name="menu" size={21}/></span>
+        <span><Icon name="close" size={21}/></span>
+      </button>
+      <div id="nav-links">
+        {nav.map(({id, label}) => <a href={`#${id}`}>{label}{id === "contact" && <Icon name="arrow" size={15}/>}</a>)}
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector("header")!;
+  const menu = header.querySelector<HTMLButtonElement>(".menu")!;
+  menu.hidden = false;
+  const closeMenu = () => menu.setAttribute("aria-expanded", "false");
+  matchMedia("(max-width: 700px)").addEventListener("change", closeMenu);
+  menu.addEventListener("click", () => {
+    menu.setAttribute("aria-expanded", String(menu.getAttribute("aria-expanded") !== "true"));
+  });
+  const nav = header.querySelector("nav")!;
+  function dismiss(event: Event) {
+    if (!(event.target instanceof Node)) return;
+    if (!nav.contains(event.target) || (event.type === "click" && !menu.contains(event.target))) closeMenu();
+  }
+  document.addEventListener("click", dismiss);
+  document.addEventListener("focusin", dismiss);
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (menu.getAttribute("aria-expanded") === "true") { closeMenu(); menu.focus(); }
+  });
+</script>
+
+<style>
+  header {
+    position: sticky;
+    top: 0;
+    padding-top: env(safe-area-inset-top, 0px);
+    z-index: 10;
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+    backdrop-filter: blur(14px);
+  }
+  .inner, .home, #nav-links, nav a { display: flex; align-items: center; }
+  .inner { position: relative; min-height: 90px; gap: 30px; }
+  .home { touch-action: manipulation; margin-right: auto; min-height: 44px; }
+  #nav-links { gap: 34px; }
+  nav a { min-height: 44px; font-size: 15px; font-weight: 525; gap: 4px; }
+  nav a:hover, .menu:hover { color: var(--accent); }
+  .menu[aria-expanded=true] + #nav-links {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    background: var(--surface);
+    box-shadow: 0 10px 30px rgb(30 25 20 / .1);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 6px;
+    min-width: 150px;
+  }
+  .menu[aria-expanded=true] + #nav-links a {
+    width: 100%; gap: 12px; padding: 10px 14px; font-size: 15px; border-radius: 8px;
+  }
+  .menu[aria-expanded=true] + #nav-links a:hover { background: var(--sunken); }
+  .menu { display: none; }
+  @media (max-width: 700px) {
+    .inner { min-height: 70px; gap: 0; flex-wrap: wrap; }
+    .menu:not([hidden]) { display: grid; place-items: center; width: 44px; height: 44px; }
+    .home :global(svg) { width: 40px; }
+    nav { margin-right: -10px; }
+    nav:has(.menu[hidden]) { width: 100%; }
+    .menu[hidden] + #nav-links { justify-content: space-between; gap: 8px; }
+    .menu:not([hidden]) + #nav-links { flex-direction: column; width: 100%; gap: 0; }
+    .menu[aria-expanded=false]:not([hidden]) + #nav-links,
+    .menu[aria-expanded=true] span:first-child, .menu[aria-expanded=false] span:last-child { display: none; }
+  }
+  @media print { header { position: static; } nav { display: none; } }
+</style>

@@ -1,0 +1,79 @@
+---
+import Icon from "./Icon.astro";
+---
+<div id="dev-mode" hidden>
+  <div class="grid" aria-hidden="true"></div>
+  <div class="tools mono">
+    <strong role="status">Dev mode</strong>
+    <span></span>
+    <button type="button" aria-label="Exit developer mode" title="Exit (Esc)"><Icon name="close" size={16}/></button>
+  </div>
+</div>
+<script>
+  const logo = document.querySelector<HTMLAnchorElement>("header .home")!;
+  const panel = document.getElementById("dev-mode")!;
+  const size = panel.querySelector(".tools span")!;
+  const close = panel.querySelector("button")!;
+  let clicks = 0;
+  let start = 0;
+
+  function measure() {
+    size.textContent = `${window.innerWidth} × ${window.innerHeight}`;
+  }
+  function hide() {
+    if (panel.contains(document.activeElement)) logo.focus({ preventScroll: true });
+    panel.hidden = true;
+    window.removeEventListener("resize", measure);
+  }
+  logo.addEventListener("click", event => {
+    if (!clicks || event.timeStamp - start > 3500) {
+      start = event.timeStamp;
+      clicks = 0;
+    }
+    if (++clicks < 5) return;
+    clicks = 0;
+    event.preventDefault();
+    if (!panel.hidden) return hide();
+    panel.hidden = false;
+    measure();
+    window.addEventListener("resize", measure);
+    if (event.detail === 0) close.focus({ preventScroll: true });
+  });
+  close.addEventListener("click", hide);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !panel.hidden && !document.querySelector("dialog[open]")) hide();
+  });
+</script>
+<style>
+  .grid {
+    position: fixed;
+    inset: 0;
+    z-index: 11;
+    pointer-events: none;
+    background-image: radial-gradient(#ff865c66 .8px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  :global(body:has(#dev-mode:not([hidden])) :is(header .inner, section, article, figure, .bio, .album, footer)) {
+    outline: 1px dashed #ff865c77;
+    outline-offset: 2px;
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    position: fixed;
+    z-index: 12;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    padding-inline: 14px 2px;
+    box-shadow: 0 4px 24px #0006;
+  }
+  strong { color: var(--orange); font-weight: 500; }
+  span { margin-inline: 14px 6px; color: var(--muted); }
+  button { display: grid; place-items: center; width: 44px; height: 44px; }
+  button:hover { color: var(--accent); }
+</style>

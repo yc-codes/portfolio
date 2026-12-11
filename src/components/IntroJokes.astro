@@ -1,0 +1,83 @@
+---
+import Icon from "./Icon.astro";
+import { site } from "../data/site";
+---
+<div class="jokes">
+  <div class="lines" aria-live="off" aria-atomic="true">
+    {site.jokes.map((line, i) => <span aria-hidden={i !== 0}>{line}</span>)}
+  </div>
+  <div class="controls" hidden>
+    <button type="button" data-toggle aria-label="Pause jokes">
+      <span><Icon name="pause" size={13} /></span>
+      <span><Icon name="play" size={13} /></span>
+    </button>
+    <button type="button" data-next aria-label="Next joke" title="Next joke">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 8h10M8 3l5 5-5 5"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  const jokes = document.querySelector(".jokes")!;
+  const lines = jokes.querySelector(".lines")!;
+  const controls = jokes.querySelector<HTMLElement>(".controls")!;
+  const toggle = controls.querySelector<HTMLButtonElement>("[data-toggle]")!;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let paused = motion.matches;
+  let visible = false;
+  let current = 0;
+  let timer: number;
+
+  function schedule() {
+    clearTimeout(timer);
+    if (visible && !paused && !document.hidden) timer = window.setTimeout(next, 5000);
+  }
+
+  function next() {
+    lines.children[current].setAttribute("aria-hidden", "true");
+    current = (current + 1) % lines.childElementCount;
+    lines.children[current].setAttribute("aria-hidden", "false");
+    schedule();
+  }
+
+  function setPaused(value: boolean) {
+    paused = value;
+    toggle.dataset.paused = String(paused);
+    toggle.title = paused ? "Play jokes" : "Pause jokes";
+    toggle.setAttribute("aria-label", toggle.title);
+    lines.setAttribute("aria-live", paused ? "polite" : "off");
+    schedule();
+  }
+
+  if (lines.childElementCount > 1) {
+    setPaused(paused);
+    controls.hidden = false;
+    toggle.addEventListener("click", () => setPaused(!paused));
+    controls.querySelector("[data-next]")!.addEventListener("click", next);
+    motion.addEventListener("change", () => { if (motion.matches) setPaused(true); });
+    document.addEventListener("visibilitychange", schedule);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      schedule();
+    }).observe(jokes);
+  }
+</script>
+
+<style>
+  .jokes, .controls:not([hidden]) { display: flex; align-items: center; }
+  .jokes { gap: 8px; }
+  /* Sharing a grid cell reserves space for the longest line at every width. */
+  .lines { display: grid; }
+  .lines span { grid-area: 1 / 1; align-self: center; }
+  .lines [aria-hidden="true"] { visibility: hidden; }
+  .lines [aria-hidden="false"] { animation: appear .32s var(--ease); }
+  @keyframes appear {
+    from { opacity: 0; transform: translateY(4px); }
+  }
+  .controls { color: var(--faint); }
+  button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; }
+  button:hover, button:focus-visible { background: var(--sunken); color: var(--accent); }
+  [data-paused="true"] span:first-child, [data-paused="false"] span:last-child { display: none; }
+</style>
