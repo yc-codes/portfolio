@@ -4,7 +4,6 @@ import DevMode from "../components/DevMode.astro";
 import Header from "../components/Header.astro";
 import PhotoStack from "../components/PhotoStack.astro";
 import IntroJokes from "../components/IntroJokes.astro";
-import GitHubActivity from "../components/GitHubActivity.astro";
 import Work from "../components/Work.astro";
 import SectionTitle from "../components/SectionTitle.astro";
 import Icon from "../components/Icon.astro";
@@ -45,7 +44,7 @@ const jsonLd = {
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#181816" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -152,7 +151,6 @@ const jsonLd = {
             <figcaption>Demoing Voyage AI, a route-planning assistant</figcaption>
           </figure>
         </div>
-        <GitHubActivity />
       </section>
 
       <section id="outside" aria-labelledby="outside-title">
@@ -205,7 +203,7 @@ const jsonLd = {
             ], { duration: 420, delay: stagger ? 65 : 0, fill: "backwards", easing: "cubic-bezier(.2,.7,.2,1)" });
           }
         });
-        document.querySelectorAll(".projects article, .about-grid > *, [data-activity], .moments figure, .contact").forEach(el => {
+        document.querySelectorAll(".projects article, .about-grid > *, .moments figure, .contact").forEach(el => {
           if (el.getBoundingClientRect().top >= innerHeight) observer.observe(el);
         });
       }
@@ -231,7 +229,7 @@ const jsonLd = {
       }
       .location, .actions, .socials { display: flex; align-items: center; }
       .location { gap: 10px; color: var(--muted); font-size: 13px; }
-      .location svg { color: var(--orange); }
+      .location svg { color: var(--muted); }
       .location:not([data-night=true]) .night, .location[data-night=true] .day { display: none; }
       .location > span:first-of-type { color: var(--faint); }
       h1 {
@@ -244,7 +242,7 @@ const jsonLd = {
       h1[data-period] { font-size: min(6.05vw, 76px); }
       h1[data-period="afternoon"] { font-size: min(5.55vw, 70px); }
       h1 em { position: relative; font-weight: 420; }
-      h1 svg { position: absolute; width: 106%; bottom: 0; left: -3%; color: var(--orange); transform: rotate(-2deg); }
+      h1 svg { position: absolute; width: 106%; bottom: 0; left: -3%; color: var(--muted); transform: rotate(-2deg); }
       .sub {
         text-wrap: balance;
         font-size: clamp(18px, 1.65vw, 22px);

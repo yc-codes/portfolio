@@ -51,7 +51,6 @@ const nav = [
   header {
     position: sticky;
     top: 0;
-    padding-top: env(safe-area-inset-top, 0px);
     z-index: 10;
     background: color-mix(in srgb, var(--bg) 94%, transparent);
     backdrop-filter: blur(14px);
@@ -78,6 +77,9 @@ const nav = [
   }
   .menu[aria-expanded=true] + #nav-links a:hover { background: var(--sunken); }
   .menu { display: none; }
+  @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+    header { position: relative; }
+  }
   @media (max-width: 700px) {
     .inner { min-height: 70px; gap: 0; flex-wrap: wrap; }
     .menu:not([hidden]) { display: grid; place-items: center; width: 44px; height: 44px; }

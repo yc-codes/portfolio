@@ -14,8 +14,7 @@
   --faint: #aba99f;
   --line: #353531;
   --line-strong: #515149;
-  --accent: #ff956c;
-  --orange: #ff865c;
+  --accent: #fff;
 
   --sans: "Hanken Grotesk Variable", system-ui, sans-serif;
   --serif: "Newsreader Variable", Georgia, serif;
@@ -27,7 +26,7 @@
   --space: clamp(68px, 8vw, 110px);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   scroll-behavior: smooth;
-  scroll-padding-top: calc(116px + env(safe-area-inset-top, 0px));
+  scroll-padding-top: 116px;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -104,8 +103,8 @@ main summary::after { content: "+"; font: 400 20px/1 var(--mono); }
 main details[open] > summary::after { content: "−"; }
 main summary:hover { color: var(--accent); }
 
-@media (max-width: 700px) {
-  :root { scroll-padding-top: calc(90px + env(safe-area-inset-top, 0px)); }
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+  :root { scroll-padding-top: 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
