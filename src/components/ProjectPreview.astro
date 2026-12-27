@@ -1,0 +1,69 @@
+---
+import { Image } from "astro:assets";
+import Clip from "./Clip.astro";
+import type { Project } from "../data/site";
+
+interface Props { project: Project }
+const { project: p } = Astro.props;
+---
+<div class:list={["preview", { native: !p.url }]} data-project={p.slug}>
+  <div class="browser">
+    {p.url && <div class="bar" aria-hidden="true">
+      <i></i>
+      <span>{p.url}</span>
+    </div>}
+    <div class="screen">
+      {p.video ? <Clip {...p.video} title={p.title} /> : p.image && (
+        <Image src={p.image} alt={p.imageAlt ?? ""} widths={[560, 960, 1440]} sizes="(max-width: 760px) 90vw, 490px" loading="lazy" />
+      )}
+    </div>
+  </div>
+</div>
+
+<style>
+  .preview {
+    --bar-height: clamp(21px, 2vw, 28px);
+    padding: 8.5% 7%;
+    border-radius: 18px;
+    background: #604735;
+    box-shadow: inset 0 0 0 1px #38261608;
+    overflow: hidden;
+  }
+  .native { padding-block: calc(8.5% + var(--bar-height) / 2); }
+  [data-project="kept"] { background: #354b61; }
+  [data-project="dhatu"] { background: #704537; }
+  [data-project="the-device-index"] { background: #334d45; }
+  [data-project="json2ts"] { background: #42435e; }
+  .browser {
+    border-radius: 9px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px #0001, 0 2px 5px #23180114, 0 14px 35px -10px #1810004d;
+    transition: transform .4s var(--ease);
+  }
+  @media (hover: hover) {
+    .preview:hover .browser { transform: scale(1.025); }
+  }
+  .bar {
+    display: grid;
+    place-items: center;
+    position: relative;
+    height: var(--bar-height);
+    background: #fcfbf9;
+    color: #60605e;
+    font: 500 clamp(8px, .7vw, 10px) var(--sans);
+  }
+  .bar i {
+    position: absolute;
+    left: 20px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    color: #cfcecb;
+    background: currentColor;
+    box-shadow: -9px 0, 9px 0;
+  }
+  .screen { aspect-ratio: 16/10; background: var(--sunken); }
+  @media (max-width: 760px) {
+    .preview { border-radius: 12px; }
+  }
+</style>

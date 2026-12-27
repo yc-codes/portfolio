@@ -7,7 +7,7 @@ export const site = {
   role: "Software Engineer",
   location: "Vadodara, India",
   timezone: "Asia/Kolkata",
-  email: "yashloop@proton.me",
+  email: "hello@yash.guru",
   handle: "yc_codes",
   greeting: "Hi, I’m",
   employer: { name: "Kode Creators", url: "https://kodecreators.com/" },
@@ -49,6 +49,8 @@ const repo: { stargazers_count?: number; forks_count?: number } | null = await f
 const json2tsStats = { stars: repo?.stargazers_count ?? 61, forks: repo?.forks_count ?? 3 };
 
 export type Project = {
+  slug: string;
+  teaser?: string;
   title: string;
   demo: "kept" | "dhatu" | "songbook" | "device" | "json";
   year: string;
@@ -66,7 +68,9 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    slug: "kept",
     title: "Kept",
+    teaser: "Find a screenshot on your Mac by typing a few words you remember from it.",
     demo: "kept",
     year: "2026",
     kind: "Mac app",
@@ -90,7 +94,9 @@ export const projects: Project[] = [
     },
   },
   {
+    slug: "dhatu",
     title: "Dhatu",
+    teaser: "Try UI components in a print studio, then copy their source into your own app.",
     demo: "dhatu",
     year: "2026",
     kind: "Component library",
@@ -115,6 +121,7 @@ export const projects: Project[] = [
     },
   },
   {
+    slug: "peoples-theatre-laboratory",
     title: "Peoples Theatre Laboratory",
     demo: "songbook",
     buildNote: {
@@ -139,6 +146,7 @@ export const projects: Project[] = [
     },
   },
   {
+    slug: "the-device-index",
     title: "The Device Index",
     demo: "device",
     buildNote: {
@@ -165,6 +173,7 @@ export const projects: Project[] = [
     },
   },
   {
+    slug: "json2ts",
     title: "json2ts",
     demo: "json",
     buildNote: {

@@ -1,0 +1,69 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import Work from "../components/Work.astro";
+import SectionTitle from "../components/SectionTitle.astro";
+import Icon from "../components/Icon.astro";
+import { archive, site } from "../data/site";
+---
+
+<SiteLayout
+  title={`Projects — ${site.name}`}
+  description="Try Yash Chauhan’s projects, from a Mac screenshot library to a bilingual songbook. Explore the demos, source code and design decisions behind each one."
+>
+  <div class="intro">
+    <div>
+      <h1>Projects</h1>
+      <p>I built these for myself, other developers and a theatre collective in Vadodara. You can try each one here.</p>
+    </div>
+    <a class="tlink" href="#archive">Earlier work <Icon name="down" size={16} /></a>
+  </div>
+  <Work />
+  <section id="archive" aria-labelledby="archive-title">
+    <SectionTitle id="archive-title" title="Earlier work" />
+    <ul>
+      {archive.map(item => (
+        <li>
+          <a href={item.href} target="_blank" rel="noopener noreferrer">
+            <span class="mono">{item.year}</span>
+            <strong>{item.title}</strong>
+            <span class="summary">{item.note}</span>
+            <Icon name="arrow" size={17} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</SiteLayout>
+
+<style>
+  .intro {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    margin: clamp(36px, 5vw, 70px) 0 clamp(28px, 4vw, 52px);
+  }
+  h1 { font-size: clamp(56px, 7vw, 92px); letter-spacing: -.05em; }
+  p { font-size: clamp(17px, 1.6vw, 21px); color: var(--muted); max-width: 47ch; margin-top: 10px; }
+  .intro a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+  #archive { margin-top: var(--space); }
+  li a {
+    display: grid;
+    grid-template-columns: 56px 1fr 1.55fr 18px;
+    align-items: center;
+    gap: 18px;
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+  }
+  .mono { color: var(--faint); }
+  strong { font-weight: 560; overflow-wrap: anywhere; }
+  .summary { color: var(--muted); font-size: 15px; }
+  li a:hover strong { color: var(--accent); }
+  li :global(svg) { transition: transform .2s var(--ease); }
+  li a:hover :global(svg) { transform: translate(2px, -2px); }
+  @media (max-width: 850px) {
+    li a { grid-template-columns: 40px 1fr 18px; gap: 4px 12px; }
+    .summary { grid-column: 2; grid-row: 2; font-size: 14px; }
+  }
+</style>

@@ -26,8 +26,8 @@ Astro generates the static site in `dist/` for deployment to Vercel.
 
 ## Design notes
 
-The single page uses section links and native scrolling. The photo stack cycles through five captioned photos. Visitors can enlarge project videos and try a small interactive demo for each featured project. Videos play when visible and wait for user input when reduced motion is enabled. The site uses a dark theme regardless of the visitor’s system settings.
+The homepage features projects with a `teaser` in `src/data/site.ts`. The full list, interactive demos and archive live at `/projects`. Keep project slugs stable for bookmarks. The photo stack cycles through five captioned photos. Visitors can enlarge project videos and try a small interactive demo for each featured project. Videos play when visible and wait for user input when reduced motion is enabled. The site uses a dark theme regardless of the visitor’s system settings.
 
-The GitHub chart counts public commits by `yc-codes` in Kept and Dhatu over 30 UTC days. It refreshes when the site builds and falls back to a dated snapshot in `src/data/githubActivity.ts` if GitHub is unavailable. The device demo uses a dated USD price sample.
+The json2ts build notes include GitHub stars and forks fetched at build time. The device demo uses a dated USD price sample.
 
-Click the header monogram five times to see layout guides and viewport dimensions. Press Escape to leave developer mode.
+On the homepage, click the header monogram five times to see layout guides and viewport dimensions. Press Escape to leave developer mode.
